@@ -255,15 +255,15 @@ for an ensemble of runs of the bulk scheme 1-D KiD. For each member of the
 ensemble, it consists of 4 stages:</p>
 <ol class="arabic simple">
 <li><p><a class="reference internal" href="#do-inputfiles-bulk"><span class="std std-ref">generating inputfiles</span></a></p></li>
-<li><p><a class="reference internal" href="#do-run-model-bulk"><span class="std std-ref">running, i.e. time-stepping, the bulk scheme 1-D KiD model</span></a></p></li>
-<li><p><a class="reference internal" href="#do-postprocess-bulk"><span class="std std-ref">post-processing the bulk scheme 1-D KiD output</span></a></p></li>
-<li><p><a class="reference internal" href="#do-plot-results-bulk"><span class="std std-ref">plotting “quicklooks” of the post-processed results</span></a></p></li>
+<li><p><a class="reference internal" href="#do-run-bulk"><span class="std std-ref">running, i.e. time-stepping, the bulk scheme 1-D KiD model</span></a></p></li>
+<li><p><a class="reference internal" href="#do-postproc-bulk"><span class="std std-ref">post-processing the bulk scheme 1-D KiD output</span></a></p></li>
+<li><p><a class="reference internal" href="#do-plot-bulk"><span class="std std-ref">plotting of the post-processed results</span></a></p></li>
 </ol>
 <p>Each stage can be turned on (the default is off) by calling <code class="docutils literal notranslate"><span class="pre">run_bulk_scheme.py</span></code>
 with the associated flag for that stage, e.g. to run all the stages for
 an ensemble called “your_ensemble” consisting of 3 runs you would do:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>./scripts/run_bulk_scheme.py<span class="w"> </span>/path/to/your/build<span class="w"> </span><span class="s2">"your_ensemble"</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--do_inputfiles<span class="w"> </span>--do_run_model<span class="w"> </span>--do_postprocess<span class="w"> </span>--do_plot_results
+<span class="w">    </span>--do_inputfiles<span class="w"> </span>--do_run<span class="w"> </span>--do_postproc<span class="w"> </span>--do_plot
 </pre></div>
 </div>
 <p>To make things potentially easier, you can also choose to call this script through
@@ -273,7 +273,7 @@ the bash script <code class="docutils literal notranslate"><span class="pre">run
 </div>
 <p>E.g. on Levante:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>./scripts/bash/run_sdm_1d_kid.sh<span class="w"> </span>levante<span class="w"> </span>bulk<span class="w"> </span><span class="se">\</span>
-<span class="w">     </span><span class="s2">"--do_inputfiles --do_run_model --do_postprocess --do_plot_results"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">     </span><span class="s2">"--do_inputfiles --do_run --do_postproc --do_plot"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">     </span>./<span class="w"> </span>./build<span class="w"> </span><span class="k">$(</span>uv<span class="w"> </span>run<span class="w"> </span>which<span class="w"> </span>python<span class="k">)</span>
 </pre></div>
 </div>
@@ -287,10 +287,10 @@ in your ensemble, call:</p>
 </div>
 <p>This will actually just make some directories so that you can run the model.
 The actually configuration of the model for each run is set in the
-<code class="docutils literal notranslate"><span class="pre">--do_run_model</span></code> stage, through a python dictionary.</p>
+<code class="docutils literal notranslate"><span class="pre">--do_run</span></code> stage, through a python dictionary.</p>
 </section>
 <section id="running-i-e-time-stepping-the-model">
-<span id="do-run-model-bulk"></span><h3>Running, i.e. Time-stepping, the Model<a class="headerlink" href="#running-i-e-time-stepping-the-model" title="Link to this heading">¶</a></h3>
+<span id="do-run-bulk"></span><h3>Running, i.e. Time-stepping, the Model<a class="headerlink" href="#running-i-e-time-stepping-the-model" title="Link to this heading">¶</a></h3>
 <p>Running the 1-D KiD for the bulk scheme consists of two steps:</p>
 <ul class="simple">
 <li><p>generate the configuration (see <code class="docutils literal notranslate"><span class="pre">generate_configuration</span></code> function)</p></li>
@@ -306,11 +306,11 @@ run in <code class="docutils literal notranslate"><span class="pre">/path/to/you
 <p><em>NOTE:</em> The bulk scheme is deterministic, so all members of an ensemble are
 identical. It therefore doesn’t make sense to run more than one member, however,
 you will still want to post-process the raw output as if it was an
-ensemble (see <a class="reference internal" href="#do-postprocess-bulk"><span class="std std-ref">Post-Processing the Output</span></a>).</p>
+ensemble (see <a class="reference internal" href="#do-postproc-bulk"><span class="std std-ref">Post-Processing the Output</span></a>).</p>
 </section>
 <section id="post-processing-the-output">
-<span id="do-postprocess-bulk"></span><h3>Post-Processing the Output<a class="headerlink" href="#post-processing-the-output" title="Link to this heading">¶</a></h3>
-<p>Run the <code class="docutils literal notranslate"><span class="pre">--do_postprocess</span></code> stage to combine the <code class="docutils literal notranslate"><span class="pre">.zarr</span></code> output of all the runs in
+<span id="do-postproc-bulk"></span><h3>Post-Processing the Output<a class="headerlink" href="#post-processing-the-output" title="Link to this heading">¶</a></h3>
+<p>Run the <code class="docutils literal notranslate"><span class="pre">--do_postproc</span></code> stage to combine the <code class="docutils literal notranslate"><span class="pre">.zarr</span></code> output of all the runs in
 your ensemble into a single post-processed dataset (see
 <code class="docutils literal notranslate"><span class="pre">src/sdm_1d_kid/pympdata_driver/bulk_scheme/postprocess.py</span></code> for details). By default,
 this dataset is written in <code class="docutils literal notranslate"><span class="pre">/path/to/your/build/bulk_scheme/your_ensemble/postproc/</span></code>
@@ -346,8 +346,8 @@ range). To compare with Cleo’s superdroplet diagnostics, select their times in
 e.g. <code class="docutils literal notranslate"><span class="pre">ds_bulk_matched.sel(time=ds_cleo.time_sds)</span></code>.</p>
 </section>
 </section>
-<section id="plotting-the-quicklooks">
-<span id="do-plot-results-bulk"></span><h3>Plotting the “Quicklooks”<a class="headerlink" href="#plotting-the-quicklooks" title="Link to this heading">¶</a></h3>
+<section id="plotting-the-post-processed-results">
+<span id="do-plot-bulk"></span><h3>Plotting the Post-Processed Results<a class="headerlink" href="#plotting-the-post-processed-results" title="Link to this heading">¶</a></h3>
 <p>###WIP</p>
 </section>
 </section>
@@ -417,7 +417,7 @@ e.g. <code class="docutils literal notranslate"><span class="pre">ds_bulk_matche
 <li><a class="reference internal" href="#interpolating-between-datasets">Interpolating Between Datasets</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#plotting-the-quicklooks">Plotting the “Quicklooks”</a></li>
+<li><a class="reference internal" href="#plotting-the-post-processed-results">Plotting the Post-Processed Results</a></li>
 </ul>
 </li>
 </ul>
