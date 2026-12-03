@@ -274,8 +274,8 @@ neither model feeds an advective tendency into its condensation substeps.</p></l
 <li><p><strong>Aerosol spectrum:</strong> default is a lognormal with 40 nm geometric mean radius
 and geometric standard deviation 1.4, sampled over the same 9.52–168 nm
 range (<code class="docutils literal notranslate"><span class="pre">cmn.get_initial_spectrum_and_size_range</span></code>).</p></li>
-<li><p><strong>Number concentration:</strong> a uniform 50 cm⁻³ when <code class="docutils literal notranslate"><span class="pre">xi_by_pressure</span></code> and
-<code class="docutils literal notranslate"><span class="pre">xi_by_dry_air_density</span></code> are both <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>Number concentration:</strong> a uniform 50 cm⁻³ when <code class="docutils literal notranslate"><span class="pre">xi_by_dry_air_density</span></code>
+for both Cleo and PySDM is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
 <li><p><strong>Radius sampling:</strong> α = 1.0 alpha sampling with quasirandom radii, and
 independent seeds for radii, positions and collisions.</p></li>
 </ul>
@@ -304,8 +304,9 @@ independent seeds for radii, positions and collisions.</p></li>
 </dl>
 </li>
 <li><dl class="simple">
-<dt><strong>if ``xi_by_pressure != False and xi_by_dry_air_density != False``</strong></dt><dd><ul>
+<dt><strong>superdroplet generation at bottom boundaries</strong> if <a href="#id1"><span class="problematic" id="id2">``</span></a>xi_by_dry_air_density != False``**</dt><dd><ul>
 <li><p>(###WIP) the two models don’t scale the number concentration the same way yet.</p></li>
+<li><p>(###WIP) Cleo doesn’t generate superdroplets using alpha sampling during runtime</p></li>
 </ul>
 </dd>
 </dl>
@@ -381,7 +382,7 @@ includes up to 1.25 s of latent heating. PySDM’s <code class="docutils literal
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 25 November 2026</div>
+              Last updated on 03 December 2026</div>
           </div>
           <div class="right-details">
             
