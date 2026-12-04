@@ -281,9 +281,13 @@ installation respectively. (See <a class="reference internal" href="../usage/req
 <p>After making the bindings, the <code class="docutils literal notranslate"><span class="pre">cleo_python_bindings</span></code> python module can be used
 just like any other ordinary python module. By default, the bindings are built
 in <code class="docutils literal notranslate"><span class="pre">/path/to/your/build/_deps/cleo-build/cleo_python_bindings/</span></code>.</p>
+<p>The build directory, <code class="docutils literal notranslate"><span class="pre">/path/to/your/build/</span></code>, of the bindings can be different to
+the build directory you use to run the 1-D KiD (see <a class="reference internal" href="#running-cleo"><span class="std std-ref">below</span></a>),
+e.g. so that you separate the build of the bindings from the “build” of your
+KiD ensembles (their inputs and outputs).</p>
 </section>
 <section id="running-cleo">
-<h2>Running Cleo<a class="headerlink" href="#running-cleo" title="Link to this heading">¶</a></h2>
+<span id="id1"></span><h2>Running Cleo<a class="headerlink" href="#running-cleo" title="Link to this heading">¶</a></h2>
 <p>The script <code class="docutils literal notranslate"><span class="pre">scripts/run_cleo.py</span></code> can be used to run the entire workflow for
 an ensemble of runs of the Cleo 1-D KiD. It assumes you have already
 compiled Cleo’s python bindings and for each member of the ensemble,
@@ -301,11 +305,16 @@ an ensemble called “your_ensemble” consisting of 3 runs you would do:</p>
 <span class="w">    </span>--do_inputfiles<span class="w"> </span>--do_run<span class="w"> </span>--do_postproc<span class="w"> </span>--do_plot
 </pre></div>
 </div>
+<p>By default, <code class="docutils literal notranslate"><span class="pre">run_cleo.py</span></code> assumes Cleo’s python bindings are built in the same
+directory as <code class="docutils literal notranslate"><span class="pre">/path/to/your/build</span></code>. If you built the bindings in a different directory,
+you can give its path with the extra flag <code class="docutils literal notranslate"><span class="pre">--path2bindings</span> <span class="pre">/path/to/bindings/build</span></code>.</p>
 <p>To make things potentially easier, you can also choose to call this script through
 the bash script <code class="docutils literal notranslate"><span class="pre">run_sdm_1d_kid.sh</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>./scripts/bash/run_sdm_1d_kid.sh<span class="w"> </span><span class="o">[</span>machine<span class="o">]</span><span class="w"> </span><span class="o">[</span>model<span class="o">]</span><span class="w"> </span><span class="o">[</span>run_flags<span class="o">]</span><span class="w"> </span><span class="o">[</span>path2sdm1dkid<span class="o">]</span><span class="w"> </span><span class="o">[</span>path2build<span class="o">]</span><span class="w"> </span><span class="o">[</span>python<span class="o">]</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>./scripts/bash/run_sdm_1d_kid.sh<span class="w"> </span><span class="o">[</span>machine<span class="o">]</span><span class="w"> </span><span class="o">[</span>model<span class="o">]</span><span class="w"> </span><span class="o">[</span>run_flags<span class="o">]</span><span class="w"> </span><span class="o">[</span>path2sdm1dkid<span class="o">]</span><span class="w"> </span><span class="o">[</span>path2build<span class="o">]</span><span class="w"> </span><span class="o">[</span>python<span class="o">]</span><span class="w"> </span><span class="o">[</span>path2bindings<span class="o">]</span>
 </pre></div>
 </div>
+<p>where <code class="docutils literal notranslate"><span class="pre">path2bindings</span></code> is optional (default is <code class="docutils literal notranslate"><span class="pre">path2build</span></code>) and should be the
+same as the <code class="docutils literal notranslate"><span class="pre">path2build</span></code> you gave to <code class="docutils literal notranslate"><span class="pre">compile_cleo_python_bindings.sh</span></code>.</p>
 <p>E.g. on Levante:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>./scripts/bash/run_sdm_1d_kid.sh<span class="w"> </span>levante<span class="w"> </span>cleo<span class="w"> </span><span class="se">\</span>
 <span class="w">     </span><span class="s2">"--do_inputfiles --do_run --do_postproc --do_plot"</span><span class="w"> </span><span class="se">\</span>
