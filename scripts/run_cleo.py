@@ -167,7 +167,7 @@ def inputfiles(
     MOTIONTSTEP = 1.25  # time between SDM motion [s]
     COUPLTSTEP = 1.25  # time between dynamic couplings [s]
     OBSTSTEP = 1.25  # time between SDM observations [s]
-    T_END = 3600  # time span of integration from 0s to T_END [s]
+    T_END = 7200  # time span of integration from 0s to T_END [s]
 
     ### python_bindings
     enable_terminal_velocity = (
@@ -175,7 +175,7 @@ def inputfiles(
     )
     enable_condensation = True  # true enables condensation in microphysics
     enable_collisions = True  # true enables collisions in microphysics
-    collision_kernel = "long1974"  # name of collision kernel: berry1967, simmel2002, long1974 or consteffhydro
+    collision_kernel = "berry1967"  # name of collision kernel: berry1967, simmel2002, long1974 or consteffhydro
     colleff = 0.75  # constant collision efficiency (only for "consteffhydro" collision_kernel)
 
     ### domain

@@ -135,13 +135,13 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
     enable_terminal_velocity = True  # true enables sedimentation of superdroplets
     enable_collisions = True  # true enables collisions in microphysics
     collision_kernel = (
-        "long1974"  # name of collision kernel: berry1967, long1974 or consteffhydro
+        "berry1967"  # name of collision kernel: berry1967, long1974 or consteffhydro
     )
     colleff = 0.75  # constant collision efficiency (only for "consteffhydro" collision_kernel)
 
     ### timesteps
     timestep = 1.25  # time between SD collision [s]
-    t_end = 3600  # time span of integration from 0s to T_END [s]
+    t_end = 7200  # time span of integration from 0s to T_END [s]
 
     ### KiD Dynamics
     wmax_const = 3  # circa. max vertical velocity (is maximum w*rho_dry [kg m^-2 s^-1])
