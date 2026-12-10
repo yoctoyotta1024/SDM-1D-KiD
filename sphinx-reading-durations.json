@@ -1,0 +1,15 @@
+{
+    "ci_results/ci_results": 0.021,
+    "index": 0.005,
+    "references": 0.002,
+    "runkid/bulk_scheme": 0.013,
+    "runkid/cleo": 0.017,
+    "runkid/cleo_pysdm_comparison": 0.012,
+    "runkid/pysdm": 0.011,
+    "runkid/runkid": 0.002,
+    "usage/contact": 0.002,
+    "usage/contributing": 0.034,
+    "usage/getstart": 0.006,
+    "usage/ourdocs": 0.002,
+    "usage/requirements": 0.007
+}
