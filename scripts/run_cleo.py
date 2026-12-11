@@ -136,7 +136,7 @@ def inputfiles(
     numconc = 50e6  # number conc. of initial droplet spectrum [m^-3]
     geomean = 4.0e-8  # geometric mean radius of initial droplet spectrum [m]
     geosig = 1.4  # geometric standard deviation of initial droplet spectrum
-    nsupers_pergbx = 256  # no. of super-droplets per gridbox to initialise
+    nsupers_pergbx = 8  # no. of super-droplets per gridbox to initialise
     alpha = 1.0  # sampling param: 0 -> const xi, 1 -> xi follows spectrum;
     alpha_seeds = generate_random_alpha_seeds(
         ensemble_size
@@ -155,7 +155,7 @@ def inputfiles(
         False  # use Exner profile without accounting for vapour (Shipway and Hill 2012)
     )
     is_exner_novapour_uniformrho = (
-        True  # use Exner also with constant air density (Hill et al. 2023)
+        False  # use Exner also with constant air density (Hill et al. 2023)
     )
     is_approx_drhod_dz = (
         False  # ignore water vapour component in hydrostatic equilibrium profile
@@ -167,7 +167,7 @@ def inputfiles(
     MOTIONTSTEP = 1.25  # time between SDM motion [s]
     COUPLTSTEP = 1.25  # time between dynamic couplings [s]
     OBSTSTEP = 1.25  # time between SDM observations [s]
-    T_END = 7200  # time span of integration from 0s to T_END [s]
+    T_END = 3600  # time span of integration from 0s to T_END [s]
 
     ### python_bindings
     enable_terminal_velocity = (
