@@ -134,7 +134,9 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
     )
     enable_terminal_velocity = True  # true enables sedimentation of superdroplets
     enable_collisions = True  # true enables collisions in microphysics
-    collision_kernel = "consteffhydro"  # name of collision kernel: berry1967, long1974 or consteffhydro
+    collision_kernel = (
+        "long1974"  # name of collision kernel: berry1967, long1974 or consteffhydro
+    )
     colleff = 0.75  # constant collision efficiency (only for "consteffhydro" collision_kernel)
 
     ### timesteps
@@ -148,7 +150,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
 
     ### KiD Dynamics Initial Atmospheric Profile (default is hydrostatic equilibrium)
     is_exner_novapour = (
-        False  # use Exner profile without accounting for vapour (Shipway and Hill 2012)
+        True  # use Exner profile without accounting for vapour (Shipway and Hill 2012)
     )
     is_exner_novapour_uniformrho = (
         False  # use Exner also with constant air density (Hill et al. 2023)
