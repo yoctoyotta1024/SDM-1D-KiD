@@ -133,9 +133,9 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
         1.243  # aerosol hygroscopicity factor (1.243 is approx. equal to Cleo default)
     )
     enable_terminal_velocity = True  # true enables sedimentation of superdroplets
-    enable_collisions = False  # true enables collisions in microphysics
+    enable_collisions = True  # true enables collisions in microphysics
     collision_kernel = (
-        "berry1967"  # name of collision kernel: berry1967, long1974 or consteffhydro
+        "long1974"  # name of collision kernel: berry1967, long1974 or consteffhydro
     )
     colleff = 0.75  # constant collision efficiency (only for "consteffhydro" collision_kernel)
 
