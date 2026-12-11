@@ -119,7 +119,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
     numconc = 50e6  # number conc. of initial droplet spectrum [m^-3]
     geomean = 4.0e-8  # geometric mean radius of initial droplet spectrum [m]
     geosig = 1.4  # geometric standard deviation of initial droplet spectrum
-    nsupers_pergbx = 16  # no. of super-droplets per gridbox to initialise
+    nsupers_pergbx = 32  # no. of super-droplets per gridbox to initialise
     alpha = 1.0  # sampling param: 0 -> const xi, 1 -> xi follows spectrum
     alpha_seeds = generate_random_alpha_seeds(
         ensemble_size
