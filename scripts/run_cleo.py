@@ -175,7 +175,7 @@ def inputfiles(
     )
     enable_condensation = True  # true enables condensation in microphysics
     enable_collisions = True  # true enables collisions in microphysics
-    collision_kernel = "long1974"  # name of collision kernel: berry1967, simmel2002, long1974 or consteffhydro
+    collision_kernel = "consteffhydro"  # name of collision kernel: berry1967, simmel2002, long1974 or consteffhydro
     colleff = 0.75  # constant collision efficiency (only for "consteffhydro" collision_kernel)
 
     ### domain
