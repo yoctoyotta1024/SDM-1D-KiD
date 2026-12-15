@@ -907,3 +907,8 @@ fig.tight_layout()
 filename = "testing_fig8"
 plt.show()
 save_or_show_figure(fig, args.savefigpath, filename)
+
+# %%
+from importlib import reload
+
+p4p = reload(p4p)
