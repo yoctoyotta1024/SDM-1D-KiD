@@ -624,7 +624,11 @@ def max_lwp(
 ):
     """Ensemble mean of the maximum over time of each member's liquid water path (LWP), and
     the spread of those maxima across ensemble members (see _ensemble_spread)."""
-    da = ds.lwp.max("time").load()  # one value per member
+    lwp = ds.lwp.load()
+    da = lwp.max("time")  # one value per member
+    time_of_max = lwp.idxmax("time")
+    logger.info(f"max. LWP at mean time = {float(time_of_max.mean())} s")
+
     mean = da.mean(dim="ensemble")
     spread = _ensemble_spread(
         da, quantiles=quantiles, stddev=use_stddev, std_err=use_standard_error
@@ -655,7 +659,13 @@ def max_rolling_surfprecip(
     """Ensemble mean of the maximum over time of each member's (centred) rolling mean surface
     precipitation rate, and the spread of those maxima across ensemble members (see
     _ensemble_spread)."""
-    da = ds.surfprecip_rolling.max("time").load()
+    rolling = ds.surfprecip_rolling.load()
+    da = rolling.max("time")  # one value per member
+    time_of_max = rolling.idxmax("time")
+    logger.info(
+        f"max. rolling surface precip. rate at mean time = {float(time_of_max.mean())} s"
+    )
+
     mean = da.mean(dim="ensemble")
     spread = _ensemble_spread(
         da, quantiles=quantiles, stddev=use_stddev, std_err=use_standard_error
@@ -669,7 +679,13 @@ def max_accumulated_surfprecip(
     """Ensemble mean of the maximum over time (i.e. final) of each member's
     accumulated surface precipitation, and the spread of those maxima across
     ensemble members (see _ensemble_spread)."""
-    da = ds.surfprecip_cumulative.max("time").load()
+    accumulated = ds.surfprecip_cumulative.load()
+    da = accumulated.max("time")  # one value per member
+    time_of_max = accumulated.idxmax("time")
+    logger.info(
+        f"max. accumulated surface precip. at mean time = {float(time_of_max.mean())} s"
+    )
+
     mean = da.mean(dim="ensemble")
     spread = _ensemble_spread(
         da, quantiles=quantiles, stddev=use_stddev, std_err=use_standard_error
@@ -718,6 +734,87 @@ def t10(
     large_mass = mass.where(ds.radius_bin > radius).sum("radius_bin")
     is_rain = (large_mass >= fraction * total_mass) & (total_mass > 0.0)
     da = _first_time(is_rain, "time_sds")  # one value per member
+    mean = da.mean(dim="ensemble")
+    spread = _ensemble_spread(
+        da, quantiles=quantiles, stddev=use_stddev, std_err=use_standard_error
+    )
+    return float(mean), [float(s) for s in spread]
+
+
+def mean_incloud_numconc(
+    ds,
+    quantiles=(0.16, 0.5, 0.84),
+    use_stddev=False,
+    use_standard_error=False,
+):
+    """Mean over time and ensemble of the in-cloud mean droplet number
+    concentration (mean over gridboxes with N_d > 0, see plot_incloud_mean_numconc; times
+    without cloud are ignored), and the spread of those time means across ensemble members
+    (see _ensemble_spread)."""
+    incloud = ds.numconc_d.where(ds.numconc_d > 0.0).mean("height")
+    da = incloud.mean("time_sds").load()
+    mean = da.mean(dim="ensemble")
+    spread = _ensemble_spread(
+        da, quantiles=quantiles, stddev=use_stddev, std_err=use_standard_error
+    )
+    return float(mean), [float(s) for s in spread]
+
+
+def max_incloud_numconc(
+    ds,
+    quantiles=(0.16, 0.5, 0.84),
+    use_stddev=False,
+    use_standard_error=False,
+):
+    """Mean over ensembles of the maximum over time of the in-cloud mean droplet number
+    concentration (mean over gridboxes with N_d > 0, see plot_incloud_mean_numconc; times
+    without cloud are ignored), and the spread of those maxima across ensemble members
+    (see _ensemble_spread)."""
+    incloud = ds.numconc_d.where(ds.numconc_d > 0.0).mean("height").load()
+    da = incloud.max("time_sds")
+    time_of_max = incloud.idxmax("time_sds")
+    logger.info(f"max. in-cloud mean N_d at mean time = {float(time_of_max.mean())} s")
+
+    mean = da.mean(dim="ensemble")
+    spread = _ensemble_spread(
+        da, quantiles=quantiles, stddev=use_stddev, std_err=use_standard_error
+    )
+    return float(mean), [float(s) for s in spread]
+
+
+def max_cloudbase_dvol(
+    ds,
+    quantiles=(0.16, 0.5, 0.84),
+    use_stddev=False,
+    use_standard_error=False,
+):
+    """Ensemble mean of the maximum over time of each member's D_vol at cloud base,
+    and the spread of those maxima across ensemble members (see _ensemble_spread)."""
+    dvol = _at_cloud_base(ds.dvol, ds).load()
+    da = dvol.max("time_sds")  # one value per member
+    time_of_max = dvol.idxmax("time_sds")
+    logger.info(f"max. cloud-base D_vol at mean time = {float(time_of_max.mean())} s")
+
+    mean = da.mean(dim="ensemble")
+    spread = _ensemble_spread(
+        da, quantiles=quantiles, stddev=use_stddev, std_err=use_standard_error
+    )
+    return float(mean), [float(s) for s in spread]
+
+
+def max_cloudbase_sigma(
+    ds,
+    quantiles=(0.16, 0.5, 0.84),
+    use_stddev=False,
+    use_standard_error=False,
+):
+    """Ensemble mean of the maximum over time of each member's D_vol sigma at cloud base,
+    and the spread of those maxima across ensemble members (see _ensemble_spread)."""
+    sigma = _at_cloud_base(ds.dvol_sigma, ds).load()
+    da = sigma.max("time_sds")  # one value per member
+    time_of_max = sigma.idxmax("time_sds")
+    logger.info(f"max. cloud-base sigma at mean time = {float(time_of_max.mean())} s")
+
     mean = da.mean(dim="ensemble")
     spread = _ensemble_spread(
         da, quantiles=quantiles, stddev=use_stddev, std_err=use_standard_error

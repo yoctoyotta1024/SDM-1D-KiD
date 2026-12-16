@@ -602,117 +602,6 @@ filename = "testing_fig567"
 plt.show()
 save_or_show_figure(fig, args.savefigpath, filename)
 
-# %% Plot Effect of Nsupers
-fig, axes = plt.subplots(nrows=6, ncols=1, figsize=(12, 16), sharex=True)
-axs = axes
-
-for name, (label, color, alpha, lwdth) in styles_nsupers.items():
-    for dataset, (model, lstyle) in zip(
-        [cleo_cat[name], pysdm_cat[name]], [cleo_lstyle, pysdm_lstyle]
-    ):
-        ds = open_ds_to_km(dataset)
-        full_label = f"{model}: {label}"
-        kwargs = {
-            "linestyle": lstyle,
-            "label": full_label,
-            "color": color,
-            "alpha": alpha,
-            "linewidth": lwdth,
-        }
-        p4p.plot_lwp(axs[0], ds, **kwargs)
-        p4p.plot_rolling_surfprecip(axs[1], ds, **kwargs)
-        p4p.plot_accumulated_surfprecip(axs[2], ds, **kwargs)
-        p4p.plot_incloud_mean_numconc(axs[3], ds, **kwargs)
-        p4p.plot_dvol(axs[4], ds, **kwargs)
-        p4p.plot_dvol_sigma(axs[5], ds, **kwargs)
-
-axs[0].legend()
-axs[4].set_yscale("log")
-axs[5].set_yscale("log")
-
-axs[0].set_xlim(0, 3600)  # sharex=True -> xlim applies to all axes
-
-fig.tight_layout()
-
-filename = "testing_fig8_raw"
-plt.show()
-save_or_show_figure(fig, args.savefigpath, filename)
-
-# %% Plot Nsupers Convergence
-fig, axes = plt.subplots(nrows=4, ncols=2, figsize=(12, 16), sharex=True)
-
-x_offsets = {cleo_model: 0.90, pysdm_model: 1.10}  # * offset so models don't overlap
-time_slice = slice(None, 3600)
-
-
-def plot_median_and_mean(ax, metric, ds, x, marker, color, model=None):
-    """Plot median with 16th-84th percentile bars (grey, shifted right) and mean +/- std
-    (in 'color') of 'metric(ds)' at 'x'. If 'model' is given, add legend labels."""
-    errorbar_kwargs = {"fmt": marker, "fillstyle": "none", "capsize": 3}
-
-    def errorbars_from_spread(y1, lower, upper):
-        return [[max(y1 - lower, 0.0)], [max(upper - y1, 0.0)]]  # asymmetric bars
-
-    _, (lower, median, upper) = metric(ds, quantiles=(0.16, 0.5, 0.84))
-    ax.errorbar(
-        x * 1.06,
-        median,
-        yerr=errorbars_from_spread(median, lower, upper),
-        color="grey",
-        label=f"{model} (q16, q50, q84)" if model else None,
-        **errorbar_kwargs,
-    )
-
-    mean, (lower, upper) = metric(ds, use_stddev=True)
-    ax.errorbar(
-        x,
-        mean,
-        yerr=errorbars_from_spread(mean, lower, upper),
-        color=color,
-        label=model + r" ($\mu \pm \sigma$)" if model else None,
-        **errorbar_kwargs,
-    )
-
-
-metrics = [
-    (p4p.max_lwp, r"max. LWP / kg m$^{-2}$"),
-    (p4p.mean_lwp, r"$\overline{\mathrm{LWP}}$ / kg m$^{-2}$"),
-    (
-        p4p.max_rolling_surfprecip,
-        "max. rolling mean\nsurface precip. rate / mm hr$^{-1}$",
-    ),
-    (p4p.max_accumulated_surfprecip, "total accumulated\nsurface precip. / mm"),
-    (p4p.t10, r"$t_{10}$ / s"),
-    (p4p.precip_onset_time, "surface precip. onset time / s"),
-]
-for i, (name, (label, _, _, _)) in enumerate(styles_nsupers.items()):
-    nsupers = int(label.strip("$").split("=")[-1])  # e.g. "$n=8$" -> 8
-    for dataset, (model, marker, color) in zip(
-        [cleo_cat[name], pysdm_cat[name]], [cleo_markers, pysdm_markers]
-    ):
-        ds = open_ds_to_km(dataset).sel(time=time_slice, time_sds=time_slice)
-        x = nsupers * x_offsets[model]
-        func_args = [ds, x, marker, color, model if i == 0 else None]
-        for ax, (func, _) in zip(axes.flatten(), metrics):
-            plot_median_and_mean(ax, func, *func_args)
-
-for ax, (_, ylabel) in zip(axes.flatten(), metrics):
-    ax.set_ylabel(ylabel)
-
-axes[0, 1].legend()
-xticks = [8, 16, 32, 64, 128, 256]
-axes[0, 0].set_xscale("log", base=2)
-axes[0, 0].set_xticks(xticks)
-axes[0, 0].set_xticklabels([str(x) for x in xticks])
-for ax in axes[-1, :]:
-    ax.set_xlabel(r"$n_{\mathrm{SD}}$")
-
-fig.tight_layout()
-
-filename = "testing_fig8"
-plt.show()
-save_or_show_figure(fig, args.savefigpath, filename)
-
 # %% Plot Effect of Updraught and Numconc
 fig, axes = plt.subplots(nrows=6, ncols=3, figsize=(16, 24), sharex=True)
 
@@ -888,5 +777,120 @@ for ax in axes[0, :]:
 fig.tight_layout()
 
 filename = "testing_fig4_vertical_numconckernels"
+plt.show()
+save_or_show_figure(fig, args.savefigpath, filename)
+
+# %% Plot Effect of Nsupers
+fig, axes = plt.subplots(nrows=6, ncols=1, figsize=(12, 16), sharex=True)
+axs = axes
+
+for name, (label, color, alpha, lwdth) in styles_nsupers.items():
+    for dataset, (model, lstyle) in zip(
+        [cleo_cat[name], pysdm_cat[name]], [cleo_lstyle, pysdm_lstyle]
+    ):
+        ds = open_ds_to_km(dataset)
+        full_label = f"{model}: {label}"
+        kwargs = {
+            "linestyle": lstyle,
+            "label": full_label,
+            "color": color,
+            "alpha": alpha,
+            "linewidth": lwdth,
+        }
+        p4p.plot_lwp(axs[0], ds, **kwargs)
+        p4p.plot_rolling_surfprecip(axs[1], ds, **kwargs)
+        p4p.plot_accumulated_surfprecip(axs[2], ds, **kwargs)
+        p4p.plot_incloud_mean_numconc(axs[3], ds, **kwargs)
+        p4p.plot_dvol(axs[4], ds, **kwargs)
+        p4p.plot_dvol_sigma(axs[5], ds, **kwargs)
+
+axs[0].legend()
+axs[4].set_yscale("log")
+axs[5].set_yscale("log")
+
+axs[0].set_xlim(0, 3600)  # sharex=True -> xlim applies to all axes
+
+fig.tight_layout()
+
+filename = "testing_fig8_raw"
+plt.show()
+save_or_show_figure(fig, args.savefigpath, filename)
+
+# %% Plot Nsupers Convergence
+fig, axes = plt.subplots(nrows=5, ncols=2, figsize=(12, 16), sharex=True)
+
+x_offsets = {cleo_model: 0.90, pysdm_model: 1.10}  # * offset so models don't overlap
+time_slice = slice(None, 3600)
+
+
+def plot_median_and_mean(ax, metric, ds, x, marker, color, model=None):
+    """Plot median with 16th-84th percentile bars (grey, shifted right) and mean +/- std
+    (in 'color') of 'metric(ds)' at 'x'. If 'model' is given, add legend labels."""
+    errorbar_kwargs = {"fmt": marker, "fillstyle": "none", "capsize": 3}
+
+    def errorbars_from_spread(y1, lower, upper):
+        return [[max(y1 - lower, 0.0)], [max(upper - y1, 0.0)]]  # asymmetric bars
+
+    _, (lower, median, upper) = metric(ds, quantiles=(0.16, 0.5, 0.84))
+    ax.errorbar(
+        x * 1.06,
+        median,
+        yerr=errorbars_from_spread(median, lower, upper),
+        color="grey",
+        label=f"{model} (q16, q50, q84)" if model else None,
+        **errorbar_kwargs,
+    )
+
+    mean, (lower, upper) = metric(ds, use_stddev=True)
+    ax.errorbar(
+        x,
+        mean,
+        yerr=errorbars_from_spread(mean, lower, upper),
+        color=color,
+        label=model + r" ($\mu \pm \sigma$)" if model else None,
+        **errorbar_kwargs,
+    )
+
+
+metrics = [
+    (p4p.max_lwp, r"max. LWP / kg m$^{-2}$"),
+    (p4p.mean_lwp, r"$\overline{\mathrm{LWP}}$ / kg m$^{-2}$"),
+    (
+        p4p.max_rolling_surfprecip,
+        "max. rolling mean\nsurface precip. rate / mm hr$^{-1}$",
+    ),
+    (p4p.max_accumulated_surfprecip, "total accumulated\nsurface precip. / mm"),
+    (p4p.t10, r"$t_{10}$ / s"),
+    (p4p.precip_onset_time, "surface precip. onset time / s"),
+    (p4p.mean_incloud_numconc, r"in-cloud mean $\overline{N_{d}}$ / cm$^{-3}$"),
+    (p4p.max_incloud_numconc, r"max. in-cloud mean $N_{d}$ / cm$^{-3}$"),
+    (p4p.max_cloudbase_dvol, r"max. $D_{\mathrm{vol}}$ at cloud base / $\mu$m"),
+    (p4p.max_cloudbase_sigma, r"max. $\sigma$ at cloud base / $\mu$m"),
+]
+for i, (name, (label, _, _, _)) in enumerate(styles_nsupers.items()):
+    nsupers = int(label.strip("$").split("=")[-1])  # e.g. "$n=8$" -> 8
+    for dataset, (model, marker, color) in zip(
+        [cleo_cat[name], pysdm_cat[name]], [cleo_markers, pysdm_markers]
+    ):
+        ds = open_ds_to_km(dataset).sel(time=time_slice, time_sds=time_slice)
+        x = nsupers * x_offsets[model]
+        func_args = [ds, x, marker, color, model if i == 0 else None]
+        for ax, (func, _) in zip(axes.flatten(), metrics):
+            plot_median_and_mean(ax, func, *func_args)
+
+for ax, (_, ylabel) in zip(axes.flatten(), metrics):
+    ax.set_ylabel(ylabel)
+
+axes[0, 1].legend()
+xticks = [8, 16, 32, 64, 128, 256]
+axes[0, 0].set_xscale("log", base=2)
+axes[0, 0].set_xticks(xticks)
+axes[0, 0].set_xticklabels([str(x) for x in xticks])
+for ax in axes[-1, :]:
+    ax.set_xlabel(r"$n_{\mathrm{SD}}$")
+
+fig.tight_layout()
+
+filename = "testing_fig8"
 plt.show()
 save_or_show_figure(fig, args.savefigpath, filename)
