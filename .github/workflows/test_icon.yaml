@@ -53,3 +53,21 @@ jobs:
         run: |
           path2build="${GITHUB_WORKSPACE}/build"
           uv run python ./scripts/run_icon.py ${path2build} "ci_test_icon" 1 --do_run
+
+      - name: Postprocess ICON 1-moment scheme 1-D KiD Ensemble of Runs
+        run: |
+          path2build="${GITHUB_WORKSPACE}/build"
+          uv run python ./scripts/run_icon.py ${path2build} "ci_test_icon" 1 --do_postproc
+
+      - name: Plot ICON 1-moment scheme 1-D KiD Ensemble of Runs
+        run: |
+          path2build="${GITHUB_WORKSPACE}/build"
+          uv run python ./scripts/run_icon.py ${path2build} "ci_test_icon" 1 --do_plot
+
+      - name: Upload ICON 1-moment scheme 1-D KiD Post-processed Data and Plots
+        uses: actions/upload-artifact@v7
+        with:
+          name: icon-postproc
+          path: build/icon/ci_test_icon/postproc/  # relative to the workspace
+          include-hidden-files: true  # Zarr (v2) metadata files, e.g. .zattrs, .zarray
+          if-no-files-found: error

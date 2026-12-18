@@ -108,6 +108,45 @@ class MicrophysicsSchemeWrapper:
         self.lrain = lrain
         self.run_microphys = run_microphys
 
+        # extra output of the microphysics written by the KiD driver at every output time
+        # (vertical profiles are in KiD order, i.e. 0th index is bottom of column)
+        self.diagnostics_metadata = {
+            "prr_gsp": {
+                "units": "kg m-2 s-1",
+                "long_name": "surface rain rate (grid-scale)",
+                "is_profile": False,
+            },
+            "pre_gsp": {
+                "units": "W m-2",
+                "long_name": "energy flux of precipitation through the surface",
+                "is_profile": False,
+            },
+            "pflx": {
+                "units": "kg m-2 s-1",
+                "long_name": "total precipitation flux through lower boundary of gridbox",
+                "is_profile": True,
+            },
+        }
+        for qname, qlabel in (("qcond", "liquid water"), ("qvap", "water vapour")):
+            for name, process in (
+                ("satadj1", "first saturation adjustment"),
+                ("satadj2", "second saturation adjustment"),
+                ("net", "whole microphysics timestep"),
+            ):
+                self.diagnostics_metadata[f"d{qname}_{name}"] = {
+                    "units": "kg/kg",
+                    "long_name": f"change in {qlabel} mass mixing ratio from {process}",
+                    "is_profile": True,
+                }
+        self.diagnostics = self._zero_diagnostics()
+
+    def _zero_diagnostics(self):
+        """Returns diagnostics (see ``diagnostics_metadata``) with all values equal to zero."""
+        return {
+            name: np.zeros(self.ke) if meta["is_profile"] else np.float64(0.0)
+            for name, meta in self.diagnostics_metadata.items()
+        }
+
     def initialize(self) -> int:
         """Initialise the microphysics scheme.
 
@@ -147,6 +186,9 @@ class MicrophysicsSchemeWrapper:
         rho, passed to ICON (the mass of each species per unit volume, rho * q = rhod * r, is
         unchanged by the conversion).
 
+        Diagnostics of the microphysics (see ``diagnostics_metadata``) are stored in
+        ``self.diagnostics``, e.g. so that the KiD driver can output them.
+
         Args:
             timestep (float):
               Time-step for integration of microphysics (s)
@@ -163,10 +205,21 @@ class MicrophysicsSchemeWrapper:
         rhod = np.copy(np.flip(thermo.rhod))
         rho = np.copy(np.flip(thermo.moist_air_density()))
         p = np.copy(np.flip(thermo.press))
+
+        def specific_content(r):
+            """mass mixing ratio (kg/kg dry air) -> specific content (kg/kg moist air)"""
+            return r * rhod / rho
+
+        def massmix_ratio(q):
+            """specific content (kg/kg moist air) -> mass mixing ratio (kg/kg dry air)"""
+            return q * rho / rhod
+
         # mass mixing ratios (kg/kg dry air) -> specific contents (kg/kg moist air)
         qv, qc, qi, qr, qs, qg = [
-            np.flip(x) * rhod / rho for x in thermo.unpack_massmix_ratios()
+            specific_content(np.flip(x)) for x in thermo.unpack_massmix_ratios()
         ]
+
+        out_qv_massmix_init, out_qc_massmix_init = massmix_ratio(qv), massmix_ratio(qc)
 
         prr_gsp = np.zeros(self.nvec, dtype=np.float64)
         pri_gsp = np.zeros(self.nvec, dtype=np.float64)
@@ -187,6 +240,14 @@ class MicrophysicsSchemeWrapper:
             total_ice=total_ice,
             rho=rho,
         )
+        out_qv_massmix_satadj1, out_qc_massmix_satadj1 = (
+            massmix_ratio(qv),
+            massmix_ratio(qc),
+        )
+        out_qv_massmix_graupel, out_qc_massmix_graupel = (
+            out_qv_massmix_satadj1,
+            out_qc_massmix_satadj1,
+        )  # unchanged if not run_microphys
 
         if self.run_microphys:
             # call ICON AES microphysics
@@ -213,6 +274,10 @@ class MicrophysicsSchemeWrapper:
                 pflx=pflx,
                 lrain=self.lrain,
             )
+            out_qv_massmix_graupel, out_qc_massmix_graupel = (
+                massmix_ratio(qv),
+                massmix_ratio(qc),
+            )
 
             # call saturation adjustment
             total_ice = qg + qs + qi  # temporary variable
@@ -227,10 +292,28 @@ class MicrophysicsSchemeWrapper:
                 rho=rho,
             )
 
+        out_qv_massmix_final, out_qc_massmix_final = (
+            massmix_ratio(qv),
+            massmix_ratio(qc),
+        )
+
+        ### diagnostics in KiD order (0th index is bottom of column) for 1-D column
+        self.diagnostics = {
+            "prr_gsp": np.float64(prr_gsp[0]),
+            "pre_gsp": np.float64(pre_gsp[0]),
+            "pflx": np.flip(pflx[0]),
+            "dqcond_satadj1": np.flip(out_qc_massmix_satadj1 - out_qc_massmix_init),
+            "dqvap_satadj1": np.flip(out_qv_massmix_satadj1 - out_qv_massmix_init),
+            "dqcond_satadj2": np.flip(out_qc_massmix_final - out_qc_massmix_graupel),
+            "dqvap_satadj2": np.flip(out_qv_massmix_final - out_qv_massmix_graupel),
+            "dqcond_net": np.flip(out_qc_massmix_final - out_qc_massmix_init),
+            "dqvap_net": np.flip(out_qv_massmix_final - out_qv_massmix_init),
+        }
+
         thermo.temp[:] = np.flip(t)
         thermo.press[:] = np.flip(p)
         # specific contents (kg/kg moist air) -> mass mixing ratios (kg/kg dry air)
-        massmix_ratios = [np.flip(x * rho / rhod) for x in [qv, qc, qi, qr, qs, qg]]
+        massmix_ratios = [np.flip(massmix_ratio(x)) for x in [qv, qc, qi, qr, qs, qg]]
         thermo.copy_massmix_ratios(*massmix_ratios)
 
         return thermo

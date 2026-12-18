@@ -187,11 +187,47 @@ def run_model(path2bindings, tmppath):
 
 
 def postprocess(tmppath, binpath, postprocpath):
-    logger.warning("WIP: post-processing of ICON 1-D KiD output not implemented yet")
+    import glob
+    import os
+
+    from sdm_1d_kid.icon import postprocess
+
+    config_files = sorted(glob.glob(os.path.join(tmppath, "*.yaml")))
+    run_datasets = sorted(glob.glob(os.path.join(binpath, "*.zarr")))
+    if not config_files or not run_datasets:
+        raise ValueError(
+            f"Cannot postprocess ICON: no config files found in search of {tmppath} "
+            f"and/or no output data found in search of {binpath}"
+        )
+    else:
+        postprocess.main(config_files[0], run_datasets, postprocpath=postprocpath)
 
 
 def plot_results(postprocpath, ensemble_name, figpath):
-    logger.warning("WIP: plotting of ICON 1-D KiD results not implemented yet")
+    import glob
+    import os
+    from pathlib import Path
+
+    from sdm_1d_kid.plot import one_ensemble
+
+    ensemble_datasets = sorted(glob.glob(os.path.join(postprocpath, "*.zarr")))
+    if not ensemble_datasets:
+        raise ValueError(
+            f"Cannot plot ICON: no ensemble dataset found in search of {postprocpath}"
+        )
+    elif len(ensemble_datasets) > 1:
+        raise ValueError(
+            f"Cannot plot ICON: search of {postprocpath} is ambiguous, more than one ensemble dataset found"
+        )
+    else:
+        ensemble_dataset = Path(ensemble_datasets[0])
+        if ensemble_dataset != postprocpath / f"{ensemble_name}.zarr":
+            logger.warning(
+                "plotting of ICON ensemble dataset which doesn't match the ensemble name"
+            )
+        one_ensemble.main(
+            ensemble_dataset=ensemble_dataset, model_name="ICON", savefigpath=figpath
+        )
 
 
 # %% ----------------------------- MAIN PROGRAM ------------------------------ #

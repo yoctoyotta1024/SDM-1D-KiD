@@ -122,11 +122,20 @@ def run_pympdata_as_1dkid(
     ntime = int(t_end / timestep) + 1
     nz = len(kid_dynamics.zhalf) - 1
     shape = (ntime, nz)
-    out = OutputThermodynamics(shape, zhalf=kid_dynamics.zhalf, zarrbasedir=zarrbasedir)
+    ### extra output (if any) provided by microphysics scheme
+    diagnostics_metadata = getattr(microphys_scheme, "diagnostics_metadata", None)
+    out = OutputThermodynamics(
+        shape,
+        zhalf=kid_dynamics.zhalf,
+        zarrbasedir=zarrbasedir,
+        diagnostics_metadata=diagnostics_metadata,
+    )
 
     time = 0.0
     thermo = kid_dynamics.set_thermo(time, thermo)
-    out.output_thermodynamics(time, thermo)
+    out.output_thermodynamics(
+        time, thermo, getattr(microphys_scheme, "diagnostics", None)
+    )
     while time < t_end:
         thermo = kid_dynamics.run(time, timestep, thermo)
         thermo = microphys_scheme.run(timestep, thermo)
@@ -134,7 +143,9 @@ def run_pympdata_as_1dkid(
 
         time += timestep
 
-        out.output_thermodynamics(time, thermo)
+        out.output_thermodynamics(
+            time, thermo, getattr(microphys_scheme, "diagnostics", None)
+        )
 
     microphys_scheme.finalize()
 
