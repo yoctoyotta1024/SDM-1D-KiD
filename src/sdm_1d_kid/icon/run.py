@@ -103,6 +103,7 @@ def main(config_filename):
         dz,
         float(microphysics["qnc"]),
         bool(microphysics["lrain"]),
+        bool(microphysics["run_microphys"]),
     )
 
     ### --- run 1-D KiD with PyMPDATA and ICON microphysics --- ###

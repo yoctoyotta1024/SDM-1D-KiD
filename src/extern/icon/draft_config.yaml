@@ -41,6 +41,7 @@ kid_config:
 microphysics:
   qnc: XXX                                    # (constant) cloud droplet number concentration [m^-3]
   lrain: XXX                                  # true enables precipitation (autoconversion, accretion, sedimentation, ...)
+  run_microphys: XXX                          # false calls only the (first) saturation adjustment, not graupel scheme nor second saturation adjustment
 
 ### Output Parameters ###
 outputdata:

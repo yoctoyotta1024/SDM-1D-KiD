@@ -97,6 +97,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
     ### ICON microphysics
     qnc = 50e6  # (constant) cloud droplet number concentration [m^-3]
     lrain = True  # true enables precipitation
+    run_microphys = True  # false calls only the (first) saturation adjustment, not graupel scheme nor second saturation adjustment
 
     ### timesteps
     timestep = 1.25  # time between dynamic couplings [s]
@@ -148,6 +149,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
             "t_end": t_end,
             "qnc": qnc,
             "lrain": lrain,
+            "run_microphys": run_microphys,
             "zarrbasedir": str(zarrbasedir),
         }
 

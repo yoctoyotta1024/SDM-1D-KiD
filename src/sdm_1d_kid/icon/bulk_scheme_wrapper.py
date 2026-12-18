@@ -55,6 +55,9 @@ class MicrophysicsSchemeWrapper:
           Cloud number concentration.
         lrain (bool):
           Switch to enable precipitation
+        run_microphys (bool):
+          If False, only the (first) saturation adjustment is called, not the graupel scheme
+          (i.e. microphysics) nor the second saturation adjustment.
 
     Attributes:
         nvec (int):
@@ -72,7 +75,7 @@ class MicrophysicsSchemeWrapper:
 
     """
 
-    def __init__(self, nvec, ke, ivstart, dz, qnc, lrain):
+    def __init__(self, nvec, ke, ivstart, dz, qnc, lrain, run_microphys):
         """Initialize the MicrophysicsSchemeWrapper object.
 
         Args:
@@ -88,6 +91,9 @@ class MicrophysicsSchemeWrapper:
             Cloud number concentration.
           lrain (bool):
             Switch to enable precipitation
+          run_microphys (bool):
+            If False, only the (first) saturation adjustment is called, not the graupel scheme
+            (i.e. microphysics) nor the second saturation adjustment.
 
         """
         self.nvec = nvec
@@ -100,6 +106,7 @@ class MicrophysicsSchemeWrapper:
 
         self.name = "Wrapper around " + "ICON AES microphysics"  # self.microphys.name
         self.lrain = lrain
+        self.run_microphys = run_microphys
 
     def initialize(self) -> int:
         """Initialise the microphysics scheme.
@@ -181,43 +188,44 @@ class MicrophysicsSchemeWrapper:
             rho=rho,
         )
 
-        # call ICON AES microphysics
-        self.microphys.run(
-            ncells=self.nvec,
-            nlev=self.ke,
-            dt=dt,
-            dz=self.dz,
-            t=t,
-            rho=rho,
-            p=p,
-            qv=qv,
-            qc=qc,
-            qi=qi,
-            qr=qr,
-            qs=qs,
-            qg=qg,
-            qnc=self.qnc,
-            prr_gsp=prr_gsp,
-            pri_gsp=pri_gsp,
-            prs_gsp=prs_gsp,
-            prg_gsp=prg_gsp,
-            pre_gsp=pre_gsp,
-            pflx=pflx,
-            lrain=self.lrain,
-        )
+        if self.run_microphys:
+            # call ICON AES microphysics
+            self.microphys.run(
+                ncells=self.nvec,
+                nlev=self.ke,
+                dt=dt,
+                dz=self.dz,
+                t=t,
+                rho=rho,
+                p=p,
+                qv=qv,
+                qc=qc,
+                qi=qi,
+                qr=qr,
+                qs=qs,
+                qg=qg,
+                qnc=self.qnc,
+                prr_gsp=prr_gsp,
+                pri_gsp=pri_gsp,
+                prs_gsp=prs_gsp,
+                prg_gsp=prg_gsp,
+                pre_gsp=pre_gsp,
+                pflx=pflx,
+                lrain=self.lrain,
+            )
 
-        # call saturation adjustment
-        total_ice = qg + qs + qi  # temporary variable
-        aes_muphys_py.saturation_adjustment(
-            ncells=self.nvec,
-            nlev=self.ke,
-            ta=t,
-            qv=qv,
-            qc=qc,
-            qr=qr,
-            total_ice=total_ice,
-            rho=rho,
-        )
+            # call saturation adjustment
+            total_ice = qg + qs + qi  # temporary variable
+            aes_muphys_py.saturation_adjustment(
+                ncells=self.nvec,
+                nlev=self.ke,
+                ta=t,
+                qv=qv,
+                qc=qc,
+                qr=qr,
+                total_ice=total_ice,
+                rho=rho,
+            )
 
         thermo.temp[:] = np.flip(t)
         thermo.press[:] = np.flip(p)
