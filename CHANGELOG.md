@@ -2,6 +2,20 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.12.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/a0e2528f467f527212fc48eacd67be2f4f2ad4ed..v0.12.0) - 2026-12-18
+#### Continuous Integration
+- post-process and plot ICON 1-moment bulk scheme 1-D KiD in ICON test - ([e4b90af](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/e4b90af9cb5f9ebf78372b08ec3395293437e961)) - clara.bayley
+#### Documentation
+- post-processing and plotting of ICON 1-moment bulk scheme 1-D KiD - ([fa02570](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/fa025708c0bd0a0ccf791352852353e87f142c35)) - clara.bayley
+#### Features
+- plot post-processed ensemble of ICON 1-moment bulk scheme 1-D KiD runs - ([0a1c4d8](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/0a1c4d8fae5dd17909d9eb2c28b802cc894830cb)) - clara.bayley
+- post-process ensemble of ICON 1-moment bulk scheme 1-D KiD runs - ([bd65cbb](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/bd65cbbc725e7229435fd7c4341f0c5b4d36abbc)) - clara.bayley
+- output ICON precipitation and saturation adjustment diagnostics via optional extra output of KiD driver - ([a0e2528](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/a0e2528f467f527212fc48eacd67be2f4f2ad4ed)) - clara.bayley
+#### Miscellaneous Chores
+- rename satad -> satadj - ([d1f31e1](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/d1f31e1d52b4a325613f1cb41fb1872eeeaab5da)) - clara.bayley
+
+- - -
+
 ## [v0.11.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/3f7b36e4a95b0f40965535a052edfaea687da0d0..v0.11.0) - 2026-12-18
 #### Bug Fixes
 - convert between mass mixing ratios and ICON's specific - ([61a27d8](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/61a27d8635ee7e95587fbdcff08da1a270066a40)) - clara.bayley
