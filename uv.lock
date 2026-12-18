@@ -2876,7 +2876,7 @@ wheels = [
 
 [[package]]
 name = "pysdm"
-version = "3.1.1"
+version = "3.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "chempy" },
@@ -2890,9 +2890,9 @@ dependencies = [
     { name = "scipy" },
     { name = "thrustrtc" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f9/d7/c233bcfc3c1e178dd44c41c91e796637c4366d144fdd681732cd0224ecdd/pysdm-3.1.1.tar.gz", hash = "sha256:35a6d071f513b43b713d94082a69c64847b7bdf056596c9fd3f6360bf70db6b6", size = 9278901, upload-time = "2026-11-26T00:07:45.322Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1e/a0/8a218433723b0abce29c5397c9a6706d2efaecc8fe744f7036bc2d4ec3f0/pysdm-3.2.0.tar.gz", hash = "sha256:250872702c7a7feeaa67ab61baed6c4e3c3fd7259e60986c943f4f9feb7e9453", size = 7953549, upload-time = "2026-12-14T00:49:02.713Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/40/9d76fc57176b9b389c14372fb583182d7bb03a17a4a6b076e06f49517ef6/pysdm-3.1.1-py3-none-any.whl", hash = "sha256:12fedcc7cfb8a32a09e7736ca4d33ba8d4723b4ac5a6c87661af8747471823ab", size = 363122, upload-time = "2026-11-26T00:07:42.625Z" },
+    { url = "https://files.pythonhosted.org/packages/57/c4/f6cae21734ffcb4b0ebce8bc767d0b1ad34183dc8db671bf8695ff5872d9/pysdm-3.2.0-py3-none-any.whl", hash = "sha256:ddc319e7315d053bf41b82fb8d16f1f78e24a9a1a6080a2c9408db5a5d9a686c", size = 360781, upload-time = "2026-12-14T00:49:00.169Z" },
 ]
 
 [[package]]

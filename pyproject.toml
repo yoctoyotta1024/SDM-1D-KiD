@@ -26,7 +26,7 @@ dependencies = [
   "openmpi",
   "PyMPDATA",
   "PyMPDATA-examples",
-  "pysdm",
+  "pysdm==3.2.0",
   "ruamel.yaml",
   "scipy",
   "xarray",
