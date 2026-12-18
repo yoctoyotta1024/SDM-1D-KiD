@@ -107,7 +107,15 @@ class OutputThermodynamics:
           Specific graupel content (kg/kg).
     """
 
-    def __init__(self, shape, zhalf=None, xhalf=None, yhalf=None, zarrbasedir=None):
+    def __init__(
+        self,
+        shape,
+        zhalf=None,
+        xhalf=None,
+        yhalf=None,
+        zarrbasedir=None,
+        diagnostics_metadata=None,
+    ):
         """Initialize an OutputThermodynamics object.
 
         Args:
@@ -115,6 +123,10 @@ class OutputThermodynamics:
             zhalf (np.ndarray, optional): Half-level z-coordinates (m). Defaults to None.
             xhalf (np.ndarray, optional): Half-level x-coordinates (m). Defaults to None.
             yhalf (np.ndarray, optional): Half-level y-coordinates (m). Defaults to None.
+            diagnostics_metadata (dict, optional): Extra (e.g. microphysics) variables to
+              output, {name: {"units": str, "long_name": str, "is_profile": bool}}, where
+              profiles have dimensions (time, z) and other variables only (time,).
+              Defaults to None (no extra variables).
         """
 
         self.time = OutputVariable("time", "s", [shape[0]])
@@ -147,6 +159,14 @@ class OutputThermodynamics:
             self.yhalf = None
 
         self.zarrbasedir = zarrbasedir
+
+        self.diagnostics_metadata = diagnostics_metadata or {}
+        self.diagnostics = {
+            name: OutputVariable(
+                name, meta["units"], shape if meta["is_profile"] else [shape[0]]
+            )
+            for name, meta in self.diagnostics_metadata.items()
+        }
 
     def _time_varying_2d_variables(self):
         """Returns list of output variables with dimensions (time, z)."""
@@ -224,12 +244,22 @@ class OutputThermodynamics:
             )
             for var in self._time_varying_2d_variables()
         }
+        for name, var in self.diagnostics.items():
+            meta = self.diagnostics_metadata[name]
+            dims = ("zfull", "time") if meta["is_profile"] else ("time",)
+            data_vars[name] = (
+                dims,
+                var.values[:nt].T,
+                {"units": var.units, "long_name": meta["long_name"]},
+            )
 
         return xr.Dataset(
             data_vars=data_vars, coords=coords, attrs=self._global_attrs()
         )
 
-    def output_thermodynamics(self, time: float, thermo: Thermodynamics):
+    def output_thermodynamics(
+        self, time: float, thermo: Thermodynamics, diagnostics=None
+    ):
         """output thermodynamics from thermo to each variable in thermodynamics output.
 
         This method writes time and thermodynamic variables from thermo such as temperature, density,
@@ -240,6 +270,9 @@ class OutputThermodynamics:
               The time at which the thermodynamic variables are output (s).
             thermo (Thermodynamics):
               An instance of the Thermodynamics class containing the thermodynamic variables to output.
+            diagnostics (dict, optional):
+              Values of the extra variables given by diagnostics_metadata (required if
+              there are any extra variables).
 
         Returns:
             None
@@ -254,6 +287,8 @@ class OutputThermodynamics:
         self.qrain.write(thermo.massmix_ratios["qrain"])
         self.qsnow.write(thermo.massmix_ratios["qsnow"])
         self.qgrau.write(thermo.massmix_ratios["qgrau"])
+        for name, var in self.diagnostics.items():
+            var.write(diagnostics[name])
 
     def __call__(self, time: float, thermo: Thermodynamics):
         """Invoke the object as a function to call the `output_thermodynamics` method.
@@ -291,7 +326,11 @@ class OutputThermodynamics:
         Returns:
             None
         """
-        for var in [self.time, *self._time_varying_2d_variables()]:
+        for var in [
+            self.time,
+            *self._time_varying_2d_variables(),
+            *self.diagnostics.values(),
+        ]:
             var.finalize()
         for var in (self.zhalf, self.xhalf, self.yhalf):
             if var is not None:
