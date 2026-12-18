@@ -152,10 +152,10 @@ def inputfiles(
 
     ### KiD Dynamics Initial Atmospheric Profile (default is hydrostatic equilibrium)
     is_exner_novapour = (
-        True  # use Exner profile without accounting for vapour (Shipway and Hill 2012)
+        False  # use Exner profile without accounting for vapour (Shipway and Hill 2012)
     )
     is_exner_novapour_uniformrho = (
-        False  # use Exner also with constant air density (Hill et al. 2023)
+        True  # use Exner also with constant air density (Hill et al. 2023)
     )
     is_approx_drhod_dz = (
         False  # ignore water vapour component in hydrostatic equilibrium profile
