@@ -147,7 +147,7 @@ class MicrophysicsSchemeWrapper:
 
         dt = np.float64(timestep)
         t = np.copy(np.flip(thermo.temp))
-        rho = np.copy(np.flip(thermo.rho))
+        rho = np.copy(np.flip(thermo.moist_air_density()))
         p = np.copy(np.flip(thermo.press))
         qv, qc, qi, qr, qs, qg = [
             np.copy(np.flip(x)) for x in thermo.unpack_massmix_ratios()
@@ -212,7 +212,6 @@ class MicrophysicsSchemeWrapper:
         )
 
         thermo.temp[:] = np.flip(t)
-        thermo.rho[:] = np.flip(rho)
         thermo.press[:] = np.flip(p)
         massmix_ratios = [np.flip(x) for x in [qv, qc, qi, qr, qs, qg]]
         thermo.copy_massmix_ratios(*massmix_ratios)
