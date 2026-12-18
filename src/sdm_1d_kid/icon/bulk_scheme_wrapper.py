@@ -129,8 +129,8 @@ class MicrophysicsSchemeWrapper:
         }
         for qname, qlabel in (("qcond", "liquid water"), ("qvap", "water vapour")):
             for name, process in (
-                ("satad1", "first saturation adjustment"),
-                ("satad2", "second saturation adjustment"),
+                ("satadj1", "first saturation adjustment"),
+                ("satadj2", "second saturation adjustment"),
                 ("net", "whole microphysics timestep"),
             ):
                 self.diagnostics_metadata[f"d{qname}_{name}"] = {
@@ -240,13 +240,13 @@ class MicrophysicsSchemeWrapper:
             total_ice=total_ice,
             rho=rho,
         )
-        out_qv_massmix_satad1, out_qc_massmix_satad1 = (
+        out_qv_massmix_satadj1, out_qc_massmix_satadj1 = (
             massmix_ratio(qv),
             massmix_ratio(qc),
         )
         out_qv_massmix_graupel, out_qc_massmix_graupel = (
-            out_qv_massmix_satad1,
-            out_qc_massmix_satad1,
+            out_qv_massmix_satadj1,
+            out_qc_massmix_satadj1,
         )  # unchanged if not run_microphys
 
         if self.run_microphys:
@@ -302,10 +302,10 @@ class MicrophysicsSchemeWrapper:
             "prr_gsp": np.float64(prr_gsp[0]),
             "pre_gsp": np.float64(pre_gsp[0]),
             "pflx": np.flip(pflx[0]),
-            "dqcond_satad1": np.flip(out_qc_massmix_satad1 - out_qc_massmix_init),
-            "dqvap_satad1": np.flip(out_qv_massmix_satad1 - out_qv_massmix_init),
-            "dqcond_satad2": np.flip(out_qc_massmix_final - out_qc_massmix_graupel),
-            "dqvap_satad2": np.flip(out_qv_massmix_final - out_qv_massmix_graupel),
+            "dqcond_satadj1": np.flip(out_qc_massmix_satadj1 - out_qc_massmix_init),
+            "dqvap_satadj1": np.flip(out_qv_massmix_satadj1 - out_qv_massmix_init),
+            "dqcond_satadj2": np.flip(out_qc_massmix_final - out_qc_massmix_graupel),
+            "dqvap_satadj2": np.flip(out_qv_massmix_final - out_qv_massmix_graupel),
             "dqcond_net": np.flip(out_qc_massmix_final - out_qc_massmix_init),
             "dqvap_net": np.flip(out_qv_massmix_final - out_qv_massmix_init),
         }

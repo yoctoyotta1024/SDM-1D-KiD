@@ -141,10 +141,10 @@ def rename_to_cleo(ds):
     cloud water in the post-processed Cleo dataset (in Cleo, "qcond" is all liquid water).
 
     The changes in cloud water from the saturation adjustments and the whole microphysics
-    timestep are renamed accordingly, e.g. "dqcond_satad1" -> "dqcloud_satad1".
+    timestep are renamed accordingly, e.g. "dqcond_satadj1" -> "dqcloud_satadj1".
     """
     names = {"qcond": "qcloud"}
-    for name in ("satad1", "satad2", "net"):
+    for name in ("satadj1", "satadj2", "net"):
         names[f"dqcond_{name}"] = f"dqcloud_{name}"
     return ds.rename({k: v for k, v in names.items() if k in ds})
 
@@ -159,14 +159,14 @@ def convert_units(ds):
 
     Args:
         ds (xarray.Dataset): Dataset with "press" [Pa], "rhod" [kg m-3] and mass mixing
-          ratios ("qvap", "qcloud", ...) and their changes ("dqvap_satad1", ...) [kg/kg].
+          ratios ("qvap", "qcloud", ...) and their changes ("dqvap_satadj1", ...) [kg/kg].
     """
     converted = {
         "press": (ds.press / 100).assign_attrs({**ds.press.attrs, "units": "hPa"})
     }
     names = ["qvap", "qcloud", "qice", "qrain", "qsnow", "qgrau"]
     for qname in ("qvap", "qcloud"):
-        names += [f"d{qname}_{name}" for name in ("satad1", "satad2", "net")]
+        names += [f"d{qname}_{name}" for name in ("satadj1", "satadj2", "net")]
     for name in names:
         if name in ds:
             converted[name] = (ds[name] * 1000).assign_attrs(
@@ -300,8 +300,8 @@ def add_var_metadata(ds):
     }
     for qname, qlabel in (("qcloud", "cloud water"), ("qvap", "water vapour")):
         for name, process in (
-            ("satad1", "first saturation adjustment"),
-            ("satad2", "second saturation adjustment"),
+            ("satadj1", "first saturation adjustment"),
+            ("satadj2", "second saturation adjustment"),
             ("net", "whole microphysics timestep"),
         ):
             attrs[f"d{qname}_{name}"] = {
