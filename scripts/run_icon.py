@@ -204,7 +204,30 @@ def postprocess(tmppath, binpath, postprocpath):
 
 
 def plot_results(postprocpath, ensemble_name, figpath):
-    logger.warning("WIP: plotting of ICON 1-D KiD results not implemented yet")
+    import glob
+    import os
+    from pathlib import Path
+
+    from sdm_1d_kid.plot import one_ensemble
+
+    ensemble_datasets = sorted(glob.glob(os.path.join(postprocpath, "*.zarr")))
+    if not ensemble_datasets:
+        raise ValueError(
+            f"Cannot plot ICON: no ensemble dataset found in search of {postprocpath}"
+        )
+    elif len(ensemble_datasets) > 1:
+        raise ValueError(
+            f"Cannot plot ICON: search of {postprocpath} is ambiguous, more than one ensemble dataset found"
+        )
+    else:
+        ensemble_dataset = Path(ensemble_datasets[0])
+        if ensemble_dataset != postprocpath / f"{ensemble_name}.zarr":
+            logger.warning(
+                "plotting of ICON ensemble dataset which doesn't match the ensemble name"
+            )
+        one_ensemble.main(
+            ensemble_dataset=ensemble_dataset, model_name="ICON", savefigpath=figpath
+        )
 
 
 # %% ----------------------------- MAIN PROGRAM ------------------------------ #
