@@ -93,7 +93,8 @@ class MicrophysicsSchemeWrapper:
         self.nvec = nvec
         self.ke = ke
         self.ivstart = ivstart
-        self.dz = dz
+        # flip to ICON order (0th index is top of column) like other variables in run()
+        self.dz = np.copy(np.flip(dz))
         self.qnc = np.float64(qnc)
         self.microphys = aes_muphys_py
 
