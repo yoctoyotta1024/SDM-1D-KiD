@@ -153,10 +153,10 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
         False  # use Exner profile without accounting for vapour (Shipway and Hill 2012)
     )
     is_exner_novapour_uniformrho = (
-        True  # use Exner also with constant air density (Hill et al. 2023)
+        False  # use Exner also with constant air density (Hill et al. 2023)
     )
     is_approx_drhod_dz = (
-        False  # ignore water vapour component in hydrostatic equilibrium profile
+        True  # ignore water vapour component in hydrostatic equilibrium profile
     )
 
     ### Output Parameters ###
