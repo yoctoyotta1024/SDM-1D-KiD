@@ -62,6 +62,8 @@ parser.add_argument(
         "long1974",
         "long1974_7200s",
         "berry1967",
+        "condevap_only_exner",
+        "condevap_only_approxdrhod",
         "long1974_exner",
         "long1974_approxdrhod",
         "long1974_nsupers8",
@@ -83,7 +85,7 @@ parser.add_argument(
 parser.add_argument(
     "--cleo_only",
     nargs="*",
-    default=["long1974_exneruniformrho"],
+    default=["condevap_only_exneruniformrho", "long1974_exneruniformrho"],
     help="extra ensembles to load for Cleo only",
 )
 parser.add_argument(
@@ -222,21 +224,27 @@ styles_numconc_updraught = {  # name: [label, colour, alpha, linewidth]
 alpha = 0.8
 lwdth = 1.5
 styles_thermo = {  # name: [label, colour, alpha, linewidth]
+    "condevap_only": ["$H$", *styles_kernels["condevap_only"][1:]],
     "long1974": ["$H$", *styles_kernels["long1974"][1:]],
-    "long1974_approxdrhod": [
+    "condevap_only_approxdrhod": [
         "$H$, approx. $d\u03c1/dz$",
         "lightseagreen",
         alpha,
         lwdth,
     ],
-    "long1974_exner": ["$\u03a0$", "darkviolet", alpha, lwdth],
-    "long1974_exneruniformrho": [
+    "condevap_only_exner": ["$\u03a0$", "darkviolet", alpha, lwdth],
+    "condevap_only_exneruniformrho": [
         "$\u03a0$, const. $\u03c1_{d}$",
         "palevioletred",
         1.0,
         lwdth,
     ],
 }
+styles_thermo["long1974_approxdrhod"] = styles_thermo["condevap_only_approxdrhod"]
+styles_thermo["long1974_exner"] = styles_thermo["condevap_only_exner"]
+styles_thermo["long1974_exneruniformrho"] = styles_thermo[
+    "condevap_only_exneruniformrho"
+]
 
 ### nsupers (order in dict is also zorder on plot)
 alpha = 0.8
@@ -443,6 +451,8 @@ fig, axes = plt.subplots(nrows=6, ncols=1, figsize=(12, 16), sharex=True)
 axs = axes
 
 for name, (label, color, alpha, lwdth) in styles_thermo.items():
+    if "condevap_only" in name:
+        continue
     for cat, (model, lstyle) in [
         (cleo_cat, cleo_lstyle),
         (pysdm_cat, pysdm_lstyle),
@@ -651,64 +661,67 @@ plt.show()
 save_or_show_figure(fig, args.savefigpath, filename)
 
 # %% Plot Hill Figure 2 for different thermodynamics (Partially Cleo only)
-fig, axes = plt.subplots(nrows=4, ncols=3, figsize=(16, 24), sharey=True)
+experiment_stems = ["condevap_only", "long1974"]
+for stem in experiment_stems:
+    fig, axes = plt.subplots(nrows=4, ncols=3, figsize=(16, 24), sharey=True)
 
-time2plot = 600  # [s]
+    time2plot = 600  # [s]
 
-col0 = ["long1974", "long1974_approxdrhod"]
-col1 = ["long1974_exner"]
-col2 = ["long1974_exneruniformrho"]
+    col0 = [stem, f"{stem}_approxdrhod"]
+    col1 = [f"{stem}_exner"]
+    col2 = [f"{stem}_exneruniformrho"]
+    for a, col in enumerate([col0, col1, col2]):
+        axs = axes[:, a]
+        for name in col:
+            label, color, alpha, lwdth = styles_thermo[name]
+            for cat, (model, lstyle) in [
+                (cleo_cat, cleo_lstyle),
+                (pysdm_cat, pysdm_lstyle),
+            ]:
+                if name not in cat:
+                    continue  # e.g. Cleo-only ensemble
+                dataset = cat[name]
+                ds = open_ds_to_km(dataset)
+                full_label = f"{model}: {label}"
+                kwargs = {
+                    "linestyle": lstyle,
+                    "label": full_label,
+                    "color": color,
+                    "alpha": alpha,
+                    "linewidth": lwdth,
+                }
+                p4p.plot_lwc_vertical_profile(axs[0], ds, time2plot, **kwargs)
+                p4p.plot_incloud_numconc_vertical_profile(
+                    axs[1], ds, time2plot, **kwargs
+                )
+                p4p.plot_dvol_vertical_profile(axs[2], ds, time2plot, **kwargs)
+                p4p.plot_dvol_sigma_vertical_profile(axs[3], ds, time2plot, **kwargs)
 
-for a, col in enumerate([col0, col1, col2]):
-    axs = axes[:, a]
-    for name in col:
-        label, color, alpha, lwdth = styles_thermo[name]
-        for cat, (model, lstyle) in [
-            (cleo_cat, cleo_lstyle),
-            (pysdm_cat, pysdm_lstyle),
-        ]:
-            if name not in cat:
-                continue  # e.g. Cleo-only ensemble
-            dataset = cat[name]
-            ds = open_ds_to_km(dataset)
-            full_label = f"{model}: {label}"
-            kwargs = {
-                "linestyle": lstyle,
-                "label": full_label,
-                "color": color,
-                "alpha": alpha,
-                "linewidth": lwdth,
-            }
-            p4p.plot_lwc_vertical_profile(axs[0], ds, time2plot, **kwargs)
-            p4p.plot_incloud_numconc_vertical_profile(axs[1], ds, time2plot, **kwargs)
-            p4p.plot_dvol_vertical_profile(axs[2], ds, time2plot, **kwargs)
-            p4p.plot_dvol_sigma_vertical_profile(axs[3], ds, time2plot, **kwargs)
+    axes[0, 0].legend()
 
-axes[0, 0].legend()
+    axes[0, 0].set_title(r"$H$ Profiles")
+    axes[0, 1].set_title(r"$\Pi$ Profiles (Shipway and Hill 2012)")
+    axes[0, 2].set_title(r"$\Pi$, const. $\rho_{d}$ (Hill et al. 2023)")
 
-axes[0, 0].set_title(r"$H$ Profiles")
-axes[0, 1].set_title(r"$\Pi$ Profiles (Shipway and Hill 2012)")
-axes[0, 2].set_title(r"$\Pi$, const. $\rho_{d}$ (Hill et al. 2023)")
+    axes[0, 0].set_ylim(0, 3)  # sharey=True -> ylim applies to all axes
+    for ax in axes[0, :]:
+        ax.set_xlim([0, 3])
+    for ax in axes[1, :]:
+        ax.set_xlim([0, 65])
+    for ax in axes[2, :]:
+        ax.set_xlim([10, 100])
+        ax.set_xscale("log")
+    for ax in axes[3, :]:
+        ax.set_xlim([1e-1, 100])
+        ax.set_xscale("log")
+    for ax in axes[0, :]:
+        ax.set_ylabel("height / km")
 
-axes[0, 0].set_ylim(0, 3)  # sharey=True -> ylim applies to all axes
-for ax in axes[0, :]:
-    ax.set_xlim([0, 3])
-for ax in axes[1, :]:
-    ax.set_xlim([0, 65])
-for ax in axes[2, :]:
-    ax.set_xlim([10, 100])
-    ax.set_xscale("log")
-for ax in axes[3, :]:
-    ax.set_xlim([1e-1, 100])
-    ax.set_xscale("log")
-for ax in axes[0, :]:
-    ax.set_ylabel("height / km")
+    fig.tight_layout()
 
-fig.tight_layout()
-
-filename = "testing_fig4_vertical_thermoprofiles"
-plt.show()
-save_or_show_figure(fig, args.savefigpath, filename)
+    filename = f"testing_fig4_vertical_thermoprofiles_{stem}"
+    plt.show()
+    save_or_show_figure(fig, args.savefigpath, filename)
 
 # %% Plot Hill Figure 2 for different numconcs and kernels
 fig, axes = plt.subplots(nrows=4, ncols=4, figsize=(16, 24), sharey=True)
