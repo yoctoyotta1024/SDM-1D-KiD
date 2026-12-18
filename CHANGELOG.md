@@ -2,6 +2,27 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.11.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/3f7b36e4a95b0f40965535a052edfaea687da0d0..v0.11.0) - 2026-12-18
+#### Bug Fixes
+- convert between mass mixing ratios and ICON's specific - ([61a27d8](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/61a27d8635ee7e95587fbdcff08da1a270066a40)) - clara.bayley
+- get moist air density from thermo and don't return update in density from wrapper - ([d2548b0](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/d2548b09a34fca6abb9420f1957871d396c8fa15)) - clara.bayley
+#### Continuous Integration
+- generate inputfiles and run ICON 1-moment bulk scheme - ([3a0a487](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/3a0a48766135cd92133a552053be5ae54bf0e0e9)) - clara.bayley
+- add icon bulk scheme compilation to ci - ([29b0a79](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/29b0a7964389a294a0e29122225f17f05dc67655)) - clara.bayley
+#### Documentation
+- generating inputfiles and running the ICON 1-moment - ([d4b3303](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/d4b330332ba66556a39c102ced7da88a52741e5c)) - clara.bayley
+- on how to compile ICON python bindings - ([e5365ab](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/e5365abb61c8c78a8de332c7bc5cfbd981aee88d)) - clara.bayley
+#### Features
+- option to only call saturation adjustment and not ICON - ([cba58ca](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/cba58ca1d355d20437e1cd10aa6721f47b963cf2)) - clara.bayley
+- run ICON 1-moment bulk scheme 1-D KiD via - ([807d142](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/807d142532123f8edf1c1aa097209c0d366fa854)) - clara.bayley
+- run_icon script to generate config files and run ICON 1-moment bulk scheme 1-D KiD - ([cc06826](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/cc0682621fcf88f1f4c0f0b88ec000806c11f747)) - clara.bayley
+- scripts to compile icon 1-moment scheme python bindings - ([255e50f](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/255e50fd02c759ef52b64fa73bcd62fe842d0fd8)) - clara.bayley
+- new wrapper and functionality around KiD with ICON 1-moment bulk microphysics scheme - ([3f7b36e](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/3f7b36e4a95b0f40965535a052edfaea687da0d0)) - clara.bayley
+#### Refactoring
+- add pybind11 to build dependencies - ([a53f083](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/a53f08360be820cf1af4078d6496fa15df909dbb)) - clara.bayley
+
+- - -
+
 ## [v0.10.2](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/389c1e036ff18f30bd315f851e686208fc845eb5..v0.10.2) - 2026-12-16
 #### Bug Fixes
 - post-process large ensemble datasets faster and chunk better - ([389c1e0](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/389c1e036ff18f30bd315f851e686208fc845eb5)) - clara.bayley
