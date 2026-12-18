@@ -135,6 +135,11 @@ class MicrophysicsSchemeWrapper:
         _NOTE!_ flip(...) (and copy) operations performed because ICON 'z' dimension is upside-down
         (0th index is top of atmosphere). Operation only works for 1-D or 0-D tests.
 
+        _NOTE!_ ICON uses specific contents (kg per kg of moist air) whereas thermo has mass
+        mixing ratios (kg per kg of dry air), so they are converted using the moist air density,
+        rho, passed to ICON (the mass of each species per unit volume, rho * q = rhod * r, is
+        unchanged by the conversion).
+
         Args:
             timestep (float):
               Time-step for integration of microphysics (s)
@@ -148,10 +153,12 @@ class MicrophysicsSchemeWrapper:
 
         dt = np.float64(timestep)
         t = np.copy(np.flip(thermo.temp))
+        rhod = np.copy(np.flip(thermo.rhod))
         rho = np.copy(np.flip(thermo.moist_air_density()))
         p = np.copy(np.flip(thermo.press))
+        # mass mixing ratios (kg/kg dry air) -> specific contents (kg/kg moist air)
         qv, qc, qi, qr, qs, qg = [
-            np.copy(np.flip(x)) for x in thermo.unpack_massmix_ratios()
+            np.flip(x) * rhod / rho for x in thermo.unpack_massmix_ratios()
         ]
 
         prr_gsp = np.zeros(self.nvec, dtype=np.float64)
@@ -214,7 +221,8 @@ class MicrophysicsSchemeWrapper:
 
         thermo.temp[:] = np.flip(t)
         thermo.press[:] = np.flip(p)
-        massmix_ratios = [np.flip(x) for x in [qv, qc, qi, qr, qs, qg]]
+        # specific contents (kg/kg moist air) -> mass mixing ratios (kg/kg dry air)
+        massmix_ratios = [np.flip(x * rho / rhod) for x in [qv, qc, qi, qr, qs, qg]]
         thermo.copy_massmix_ratios(*massmix_ratios)
 
         return thermo
