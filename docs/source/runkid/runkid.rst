@@ -11,5 +11,6 @@ Next Up
 
    cleo
    pysdm
+   icon
    bulk_scheme
    cleo_pysdm_comparison
