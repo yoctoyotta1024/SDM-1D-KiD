@@ -168,7 +168,7 @@ class OutputThermodynamics:
         from datetime import UTC, datetime
 
         return {
-            "title": "1-D KiD with PyMPDATA bulk scheme",
+            "title": "1-D KiD with PyMPDATA",
             "created": datetime.now(UTC).isoformat(),
         }
 

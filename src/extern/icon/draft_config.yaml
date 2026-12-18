@@ -1,0 +1,48 @@
+# ----- ICON -----
+# File: draft_config.yaml
+# Project: config
+# Created Date: Friday 18th December 2026
+# Author: Clara Bayley (CB)
+# Additional Contributors:
+# -----
+# License: BSD 3-Clause "New" or "Revised" License
+# https://opensource.org/licenses/BSD-3-Clause
+# -----
+# Copyright (c) 2026 MPI-M, Clara Bayley
+# -----
+# File Description:
+# Draft configuration file for ICON's 1-moment bulk microphysics scheme coupled to a
+# pythonic dynamics driver.
+# Note: A real configuration file can be made with
+# ./src/sdm_1d_kid/pysdm/generate_inputfiles.py e.g. via ./scripts/run_icon.py
+#
+
+### Ensemble of Runs Setup ###
+run_ensemble:
+  ensemble_name: XXX                          # name of ensemble of runs
+  ensemble_size: XXX                          # number of runs in ensemble
+  run_name: XXX                               # name of this run in the ensemble
+
+### KiD Dynamics Parameters (default initial atmospheric profile is hydrostatic equilibrium) ###
+kid_config:
+  zmin: XXX                                   # minimum z-coord of domain [m]
+  zmax: XXX                                   # maximum z-coord of domain [m]
+  zdelta: XXX                                 # z-spacing of gridboxes in domain [m]
+  wmax_const: XXX                             # circa. max vertical velocity (is maximum w*rho_dry [kg m^-2 s^-1])
+  tscale_const: XXX                           # timescale of sinusoid [s]
+  psurf_hpa: XXX                              # surface pressure [hPa]
+  is_exner_novapour: XXX                      # use Exner profile without accounting for vapour (Shipway and Hill 2012)
+  is_exner_novapour_uniformrho: XXX           # use Exner also with constant air density (Hill et al. 2023)
+  is_approx_drhod_dz: XXX                     # ignore water vapour component in hydrostatic equilibrium profile
+  timestep: XXX                               # time between dynamic couplings [s]
+  t_end: XXX                                  # time span of integration from 0s to t_end [s]
+
+### ICON Microphysics Parameters ###
+microphysics:
+  qnc: XXX                                    # (constant) cloud droplet number concentration [m^-3]
+  lrain: XXX                                  # true enables precipitation (autoconversion, accretion, sedimentation, ...)
+  run_microphys: XXX                          # false calls only the (first) saturation adjustment, not graupel scheme nor second saturation adjustment
+
+### Output Parameters ###
+outputdata:
+  zarrbasedir: /path/to/your/bin/run.zarr     # path to zarr dataset for output of run

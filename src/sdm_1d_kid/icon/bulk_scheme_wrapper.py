@@ -55,6 +55,9 @@ class MicrophysicsSchemeWrapper:
           Cloud number concentration.
         lrain (bool):
           Switch to enable precipitation
+        run_microphys (bool):
+          If False, only the (first) saturation adjustment is called, not the graupel scheme
+          (i.e. microphysics) nor the second saturation adjustment.
 
     Attributes:
         nvec (int):
@@ -72,7 +75,7 @@ class MicrophysicsSchemeWrapper:
 
     """
 
-    def __init__(self, nvec, ke, ivstart, dz, qnc, lrain):
+    def __init__(self, nvec, ke, ivstart, dz, qnc, lrain, run_microphys):
         """Initialize the MicrophysicsSchemeWrapper object.
 
         Args:
@@ -88,17 +91,22 @@ class MicrophysicsSchemeWrapper:
             Cloud number concentration.
           lrain (bool):
             Switch to enable precipitation
+          run_microphys (bool):
+            If False, only the (first) saturation adjustment is called, not the graupel scheme
+            (i.e. microphysics) nor the second saturation adjustment.
 
         """
         self.nvec = nvec
         self.ke = ke
         self.ivstart = ivstart
-        self.dz = dz
+        # flip to ICON order (0th index is top of column) like other variables in run()
+        self.dz = np.copy(np.flip(dz))
         self.qnc = np.float64(qnc)
         self.microphys = aes_muphys_py
 
         self.name = "Wrapper around " + "ICON AES microphysics"  # self.microphys.name
         self.lrain = lrain
+        self.run_microphys = run_microphys
 
     def initialize(self) -> int:
         """Initialise the microphysics scheme.
@@ -134,6 +142,11 @@ class MicrophysicsSchemeWrapper:
         _NOTE!_ flip(...) (and copy) operations performed because ICON 'z' dimension is upside-down
         (0th index is top of atmosphere). Operation only works for 1-D or 0-D tests.
 
+        _NOTE!_ ICON uses specific contents (kg per kg of moist air) whereas thermo has mass
+        mixing ratios (kg per kg of dry air), so they are converted using the moist air density,
+        rho, passed to ICON (the mass of each species per unit volume, rho * q = rhod * r, is
+        unchanged by the conversion).
+
         Args:
             timestep (float):
               Time-step for integration of microphysics (s)
@@ -147,10 +160,12 @@ class MicrophysicsSchemeWrapper:
 
         dt = np.float64(timestep)
         t = np.copy(np.flip(thermo.temp))
+        rhod = np.copy(np.flip(thermo.rhod))
         rho = np.copy(np.flip(thermo.moist_air_density()))
         p = np.copy(np.flip(thermo.press))
+        # mass mixing ratios (kg/kg dry air) -> specific contents (kg/kg moist air)
         qv, qc, qi, qr, qs, qg = [
-            np.copy(np.flip(x)) for x in thermo.unpack_massmix_ratios()
+            np.flip(x) * rhod / rho for x in thermo.unpack_massmix_ratios()
         ]
 
         prr_gsp = np.zeros(self.nvec, dtype=np.float64)
@@ -173,47 +188,49 @@ class MicrophysicsSchemeWrapper:
             rho=rho,
         )
 
-        # call ICON AES microphysics
-        self.microphys.run(
-            ncells=self.nvec,
-            nlev=self.ke,
-            dt=dt,
-            dz=self.dz,
-            t=t,
-            rho=rho,
-            p=p,
-            qv=qv,
-            qc=qc,
-            qi=qi,
-            qr=qr,
-            qs=qs,
-            qg=qg,
-            qnc=self.qnc,
-            prr_gsp=prr_gsp,
-            pri_gsp=pri_gsp,
-            prs_gsp=prs_gsp,
-            prg_gsp=prg_gsp,
-            pre_gsp=pre_gsp,
-            pflx=pflx,
-            lrain=self.lrain,
-        )
+        if self.run_microphys:
+            # call ICON AES microphysics
+            self.microphys.run(
+                ncells=self.nvec,
+                nlev=self.ke,
+                dt=dt,
+                dz=self.dz,
+                t=t,
+                rho=rho,
+                p=p,
+                qv=qv,
+                qc=qc,
+                qi=qi,
+                qr=qr,
+                qs=qs,
+                qg=qg,
+                qnc=self.qnc,
+                prr_gsp=prr_gsp,
+                pri_gsp=pri_gsp,
+                prs_gsp=prs_gsp,
+                prg_gsp=prg_gsp,
+                pre_gsp=pre_gsp,
+                pflx=pflx,
+                lrain=self.lrain,
+            )
 
-        # call saturation adjustment
-        total_ice = qg + qs + qi  # temporary variable
-        aes_muphys_py.saturation_adjustment(
-            ncells=self.nvec,
-            nlev=self.ke,
-            ta=t,
-            qv=qv,
-            qc=qc,
-            qr=qr,
-            total_ice=total_ice,
-            rho=rho,
-        )
+            # call saturation adjustment
+            total_ice = qg + qs + qi  # temporary variable
+            aes_muphys_py.saturation_adjustment(
+                ncells=self.nvec,
+                nlev=self.ke,
+                ta=t,
+                qv=qv,
+                qc=qc,
+                qr=qr,
+                total_ice=total_ice,
+                rho=rho,
+            )
 
         thermo.temp[:] = np.flip(t)
         thermo.press[:] = np.flip(p)
-        massmix_ratios = [np.flip(x) for x in [qv, qc, qi, qr, qs, qg]]
+        # specific contents (kg/kg moist air) -> mass mixing ratios (kg/kg dry air)
+        massmix_ratios = [np.flip(x * rho / rhod) for x in [qv, qc, qi, qr, qs, qg]]
         thermo.copy_massmix_ratios(*massmix_ratios)
 
         return thermo

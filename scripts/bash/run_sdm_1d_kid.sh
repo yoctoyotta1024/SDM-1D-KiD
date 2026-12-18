@@ -15,6 +15,7 @@
 ### script to launch python scripts for ensembles of runs of various 1-D KiD setups,
 ### either for Levante HPC or a generic "vanilla" computer.
 ### It assumes you have already compiled Cleo's python bindings (compile_cleo_python_bindings.sh)
+### and/or ICON's python bindings (compile_icon_python_bindings.sh)
 
 jobid=${SLURM_JOB_ID:-"$(date +%Y%m%d_%H%M%S)"} # Job ID for naming logs folders
 
@@ -26,12 +27,12 @@ jobid=${SLURM_JOB_ID:-"$(date +%Y%m%d_%H%M%S)"} # Job ID for naming logs folders
 ### ------------- generic input parameters ------------- ###
 ### _NOTE_: best to use absolute paths here
 machine=${1:-"levante"}                                    # machine, either "levante" or "vanilla"
-model=${2:-"cleo"}                                         # model, either "cleo" "pysdm" or "bulk"
+model=${2:-"cleo"}                                         # model, either "cleo" "pysdm" "bulk" or "icon"
 run_flags=${3:-""}                                         # flags to pass to run_[model].py script
 path2sdm1dkid=${4:-"/home/m/m300950/SDM-1D-KiD"}           # path to SDM-1D-KiD repository
 path2build=${5:-"/home/m/m300950/SDM-1D-KiD/build"}        # path to build directory (will be created)
 python=${6:-"/home/m/m300950/SDM-1D-KiD/.venv/bin/python"} # path to sdm1dkid python interpreter
-path2bindings=${7:-"${path2build}"}                        # path to build directory of Cleo's python bindings
+path2bindings=${7:-"${path2build}"}                        # path to build directory of Cleo's or ICON's python bindings
 ### ---------------------------------------------------- ###
 
 ### --------- extra run parameters for Cleo ---------- ###
@@ -45,6 +46,11 @@ cleo_logdir="./build/log/${jobid}_runs/cleo"      # directory for logs of member
 ### ------- extra run parameters for bulk scheme ------- ###
 bulk_ensemble_name="testing"
 bulk_ensemble_size=1
+### ---------------------------------------------------- ###
+
+### ------- extra run parameters for icon scheme ------- ###
+icon_ensemble_name="testing"
+icon_ensemble_size=1
 ### ---------------------------------------------------- ###
 
 ### ------- extra run parameters for pysdm scheme ------- ###
@@ -64,8 +70,8 @@ if [[ "${machine}" != "levante" && "${machine}" != "vanilla" ]]; then
     exit 1
 fi
 
-if [[ "${model}" != "cleo" && "${model}" != "pysdm" && "${model}" != "bulk" ]]; then
-    echo "Error: ${model} model not recognised. Please choose either 'cleo', 'pysdm' or 'bulk'"
+if [[ "${model}" != "cleo" && "${model}" != "pysdm" && "${model}" != "bulk" && "${model}" != "icon" ]]; then
+    echo "Error: ${model} model not recognised. Please choose either 'cleo', 'pysdm', 'bulk' or 'icon'"
     exit 1
 fi
 ### ---------------------------------------------------- ###
@@ -96,6 +102,12 @@ fi
 if [[ "${model}" == "bulk" ]]; then
   echo "Bulk ensemble name=${bulk_ensemble_name}"
   echo "Bulk ensemble size=${bulk_ensemble_size}"
+fi
+
+if [[ "${model}" == "icon" ]]; then
+  echo "ICON ensemble name=${icon_ensemble_name}"
+  echo "ICON ensemble size=${icon_ensemble_size}"
+  echo "ICON bindings build directory=${path2bindings}"
 fi
 
 if [[ "${model}" == "pysdm" ]]; then
@@ -129,6 +141,19 @@ if [[ "${model}" == "bulk" ]]; then
     ${path2build} \
     ${bulk_ensemble_name} \
     ${bulk_ensemble_size} \
+    ${run_flags}"
+  echo ${cmd}
+  eval ${cmd}
+fi
+### ---------------------------------------------------- ###
+
+### --------------- run icon scheme 1-D KiD ------------ ###
+if [[ "${model}" == "icon" ]]; then
+  cmd="${python} ${path2sdm1dkid}/scripts/run_icon.py \
+    ${path2build} \
+    --path2bindings ${path2bindings} \
+    ${icon_ensemble_name} \
+    ${icon_ensemble_size} \
     ${run_flags}"
   echo ${cmd}
   eval ${cmd}

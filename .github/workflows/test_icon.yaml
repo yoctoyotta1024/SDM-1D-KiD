@@ -42,3 +42,14 @@ jobs:
             ${python_path}
           echo "compilation of bindings complete: " && ls ${path2build}/_deps/ragnarok-build/aes_microphysics/
           echo "current directory:" && pwd
+
+      - name: Generate ICON 1-moment scheme 1-D KiD Initial Conditions
+        run: |
+          pwd && uv run which python
+          path2build="${GITHUB_WORKSPACE}/build"
+          uv run python ./scripts/run_icon.py ${path2build} "ci_test_icon" 1 --do_inputfiles
+
+      - name: Run ICON 1-moment scheme 1-D KiD
+        run: |
+          path2build="${GITHUB_WORKSPACE}/build"
+          uv run python ./scripts/run_icon.py ${path2build} "ci_test_icon" 1 --do_run
