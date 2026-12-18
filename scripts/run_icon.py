@@ -187,7 +187,20 @@ def run_model(path2bindings, tmppath):
 
 
 def postprocess(tmppath, binpath, postprocpath):
-    logger.warning("WIP: post-processing of ICON 1-D KiD output not implemented yet")
+    import glob
+    import os
+
+    from sdm_1d_kid.icon import postprocess
+
+    config_files = sorted(glob.glob(os.path.join(tmppath, "*.yaml")))
+    run_datasets = sorted(glob.glob(os.path.join(binpath, "*.zarr")))
+    if not config_files or not run_datasets:
+        raise ValueError(
+            f"Cannot postprocess ICON: no config files found in search of {tmppath} "
+            f"and/or no output data found in search of {binpath}"
+        )
+    else:
+        postprocess.main(config_files[0], run_datasets, postprocpath=postprocpath)
 
 
 def plot_results(postprocpath, ensemble_name, figpath):
