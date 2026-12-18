@@ -116,7 +116,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
 
     ### superdroplet_initialisation
     ### *(!)Note:* if changing geomean or geosig, be mindful of MINRADIUS/MAXRADIUS in config.yaml
-    numconc = 300e6  # number conc. of initial droplet spectrum [m^-3]
+    numconc = 50e6  # number conc. of initial droplet spectrum [m^-3]
     geomean = 4.0e-8  # geometric mean radius of initial droplet spectrum [m]
     geosig = 1.4  # geometric standard deviation of initial droplet spectrum
     nsupers_pergbx = 256  # no. of super-droplets per gridbox to initialise
@@ -133,7 +133,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
         1.243  # aerosol hygroscopicity factor (1.243 is approx. equal to Cleo default)
     )
     enable_terminal_velocity = True  # true enables sedimentation of superdroplets
-    enable_collisions = True  # true enables collisions in microphysics
+    enable_collisions = False  # true enables collisions in microphysics
     collision_kernel = (
         "long1974"  # name of collision kernel: berry1967, long1974 or consteffhydro
     )
@@ -141,7 +141,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
 
     ### timesteps
     timestep = 1.25  # time between SD collision [s]
-    t_end = 7200  # time span of integration from 0s to T_END [s]
+    t_end = 3600  # time span of integration from 0s to T_END [s]
 
     ### KiD Dynamics
     wmax_const = 3  # circa. max vertical velocity (is maximum w*rho_dry [kg m^-2 s^-1])
@@ -150,7 +150,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
 
     ### KiD Dynamics Initial Atmospheric Profile (default is hydrostatic equilibrium)
     is_exner_novapour = (
-        False  # use Exner profile without accounting for vapour (Shipway and Hill 2012)
+        True  # use Exner profile without accounting for vapour (Shipway and Hill 2012)
     )
     is_exner_novapour_uniformrho = (
         False  # use Exner also with constant air density (Hill et al. 2023)
