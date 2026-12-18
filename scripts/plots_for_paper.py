@@ -182,37 +182,37 @@ styles_numconc_updraught = {  # name: [label, colour, alpha, linewidth]
     ],
     "long1974_w2_numconc50": [
         r"$\tilde{w}_1=2\,\mathrm{kg\,m^{-2}\,s^{-1}}$",
-        "tab:purple",
+        "#009E73",
         alpha,
         1.5,
     ],
     "long1974_w2_numconc150": [
         r"$\tilde{w}_1=2\,\mathrm{kg\,m^{-2}\,s^{-1}}$",
-        "tab:purple",
+        "#009E73",
         alpha,
         2.0,
     ],
     "long1974_w2_numconc300": [
         r"$\tilde{w}_1=2\,\mathrm{kg\,m^{-2}\,s^{-1}}$",
-        "tab:purple",
+        "#009E73",
         alpha,
         2.5,
     ],
     "long1974_w4_numconc50": [
         r"$\tilde{w}_1=4\,\mathrm{kg\,m^{-2}\,s^{-1}}$",
-        "tab:pink",
+        "#E69F00",
         alpha,
         1.5,
     ],
     "long1974_w4_numconc150": [
         r"$\tilde{w}_1=4\,\mathrm{kg\,m^{-2}\,s^{-1}}$",
-        "tab:pink",
+        "#E69F00",
         alpha,
         2.0,
     ],
     "long1974_w4_numconc300": [
         r"$\tilde{w}_1=4\,\mathrm{kg\,m^{-2}\,s^{-1}}$",
-        "tab:pink",
+        "#E69F00",
         alpha,
         2.5,
     ],
@@ -224,14 +224,14 @@ lwdth = 1.5
 styles_thermo = {  # name: [label, colour, alpha, linewidth]
     "long1974": ["$H$", *styles_kernels["long1974"][1:]],
     "long1974_approxdrhod": [
-        "$H$ - approx. $d\u03c1/dz$",
+        "$H$, approx. $d\u03c1/dz$",
         "lightseagreen",
         alpha,
         lwdth,
     ],
     "long1974_exner": ["$\u03a0$", "darkviolet", alpha, lwdth],
     "long1974_exneruniformrho": [
-        "$\u03a0$ - const. $\u03c1_{d}$",
+        "$\u03a0$, const. $\u03c1_{d}$",
         "palevioletred",
         1.0,
         lwdth,
@@ -710,5 +710,183 @@ for ax in axes[-1, :]:
 fig.tight_layout()
 
 filename = "testing_fig8"
+plt.show()
+save_or_show_figure(fig, args.savefigpath, filename)
+
+# %% Plot Effect of Updraught and Numconc
+fig, axes = plt.subplots(nrows=6, ncols=3, figsize=(16, 24), sharex=True)
+
+col0 = ["long1974_7200s", "long1974_w2_numconc50", "long1974_w4_numconc50"]
+col1 = ["long1974_numconc150_7200s", "long1974_w2_numconc150", "long1974_w4_numconc150"]
+col2 = ["long1974_numconc300_7200s", "long1974_w2_numconc300", "long1974_w4_numconc300"]
+
+for a, col in enumerate([col0, col1, col2]):
+    axs = axes[:, a]
+    for name in col:
+        label, color, alpha, lwdth = styles_numconc_updraught[name]
+        for dataset, (model, lstyle) in zip(
+            [cleo_cat[name], pysdm_cat[name]], [cleo_lstyle, pysdm_lstyle]
+        ):
+            ds = open_ds_to_km(dataset)
+            full_label = f"{model}: {label}"
+            kwargs = {
+                "linestyle": lstyle,
+                "label": full_label,
+                "color": color,
+                "alpha": alpha,
+                "linewidth": lwdth,
+            }
+            p4p.plot_lwp(axs[0], ds, **kwargs)
+            p4p.plot_rolling_surfprecip(axs[1], ds, **kwargs)
+            p4p.plot_accumulated_surfprecip(axs[2], ds, **kwargs)
+            p4p.plot_incloud_mean_numconc(axs[3], ds, **kwargs)
+            p4p.plot_dvol(axs[4], ds, **kwargs)
+            p4p.plot_dvol_sigma(axs[5], ds, **kwargs)
+
+axes[0, 0].legend()
+axes[0, 0].set_title(r"$N_{\mathrm{a}}=50\,\mathrm{cm^{-3}}$")
+axes[0, 1].set_title(r"$N_{\mathrm{a}}=150\,\mathrm{cm^{-3}}$")
+axes[0, 2].set_title(r"$N_{\mathrm{a}}=300\,\mathrm{cm^{-3}}$")
+axes[0, 0].set_xlim(0, 7200)  # sharex=True -> xlim applies to all axes
+for ax in axes[4, :]:
+    ax.set_yscale("log")
+for ax in axes[5, :]:
+    ax.set_yscale("log")
+for ax in axes[-1, :]:
+    ax.set_xlabel("time / s")
+
+fig.tight_layout()
+
+filename = "testing_fig4"
+plt.show()
+save_or_show_figure(fig, args.savefigpath, filename)
+
+# %% Plot Hill Figure 2 for different thermodynamics (Partially Cleo only)
+fig, axes = plt.subplots(nrows=4, ncols=3, figsize=(16, 24), sharey=True)
+
+time2plot = 600  # [s]
+
+col0 = ["long1974", "long1974_approxdrhod"]
+col1 = ["long1974_exner"]
+col2 = ["long1974_exneruniformrho"]
+
+for a, col in enumerate([col0, col1, col2]):
+    axs = axes[:, a]
+    for name in col:
+        label, color, alpha, lwdth = styles_thermo[name]
+        for cat, (model, lstyle) in [
+            (cleo_cat, cleo_lstyle),
+            (pysdm_cat, pysdm_lstyle),
+        ]:
+            if name not in cat:
+                continue  # e.g. Cleo-only ensemble
+            dataset = cat[name]
+            ds = open_ds_to_km(dataset)
+            full_label = f"{model}: {label}"
+            kwargs = {
+                "linestyle": lstyle,
+                "label": full_label,
+                "color": color,
+                "alpha": alpha,
+                "linewidth": lwdth,
+            }
+            p4p.plot_lwc_vertical_profile(axs[0], ds, time2plot, **kwargs)
+            p4p.plot_incloud_numconc_vertical_profile(axs[1], ds, time2plot, **kwargs)
+            p4p.plot_dvol_vertical_profile(axs[2], ds, time2plot, **kwargs)
+            p4p.plot_dvol_sigma_vertical_profile(axs[3], ds, time2plot, **kwargs)
+
+axes[0, 0].legend()
+
+axes[0, 0].set_title(r"$H$ Profiles")
+axes[0, 1].set_title(r"$\Pi$ Profiles (Shipway and Hill 2012)")
+axes[0, 2].set_title(r"$\Pi$, const. $\rho_{d}$ (Hill et al. 2023)")
+
+axes[0, 0].set_ylim(0, 3)  # sharey=True -> ylim applies to all axes
+for ax in axes[0, :]:
+    ax.set_xlim([0, 3])
+for ax in axes[1, :]:
+    ax.set_xlim([0, 65])
+for ax in axes[2, :]:
+    ax.set_xlim([10, 100])
+    ax.set_xscale("log")
+for ax in axes[3, :]:
+    ax.set_xlim([1e-1, 100])
+    ax.set_xscale("log")
+for ax in axes[0, :]:
+    ax.set_ylabel("height / km")
+
+fig.tight_layout()
+
+filename = "testing_fig4_vertical_thermoprofiles"
+plt.show()
+save_or_show_figure(fig, args.savefigpath, filename)
+
+# %% Plot Hill Figure 2 for different numconcs and kernels
+fig, axes = plt.subplots(nrows=4, ncols=4, figsize=(16, 24), sharey=True)
+
+time2plot = 600  # [s]
+
+col0 = ["berry1967", "condevap_only"]
+col1 = ["long1974", "consteffhydro_0p75"]
+col2 = ["long1974_numconc150_7200s"]
+col3 = ["long1974_numconc300_7200s"]
+
+for a, col in enumerate([col0, col1, col2, col3]):
+    axs = axes[:, a]
+    for name in col:
+        if name in styles_kernels:
+            label, color, alpha, lwdth = styles_kernels[name]
+        else:
+            label, color, alpha, lwdth = styles_numconc_updraught[name]
+        for cat, (model, lstyle) in [
+            (cleo_cat, cleo_lstyle),
+            (pysdm_cat, pysdm_lstyle),
+        ]:
+            if name not in cat:
+                continue  # e.g. Cleo-only ensemble
+            dataset = cat[name]
+            ds = open_ds_to_km(dataset)
+            full_label = f"{model}: {label}"
+            kwargs = {
+                "linestyle": lstyle,
+                "label": full_label,
+                "color": color,
+                "alpha": alpha,
+                "linewidth": lwdth,
+            }
+            p4p.plot_lwc_vertical_profile(axs[0], ds, time2plot, **kwargs)
+            p4p.plot_incloud_numconc_vertical_profile(axs[1], ds, time2plot, **kwargs)
+            p4p.plot_dvol_vertical_profile(axs[2], ds, time2plot, **kwargs)
+            p4p.plot_dvol_sigma_vertical_profile(axs[3], ds, time2plot, **kwargs)
+
+axes[0, 0].legend()
+
+wtitle = r"$\tilde{w}_1=3\,\mathrm{kg\,m^{-2}\,s^{-1}}$"
+axes[0, 0].set_title(
+    "Cond./Evap. Dominant\n" + r"$N_{\mathrm{a}}=50\,\mathrm{cm^{-3}}$; " + wtitle
+)
+axes[0, 1].set_title(r"$N_{\mathrm{a}}=50\,\mathrm{cm^{-3}}$; " + wtitle)
+axes[0, 2].set_title(r"$N_{\mathrm{a}}=150\,\mathrm{cm^{-3}}$; " + wtitle)
+axes[0, 3].set_title(r"$N_{\mathrm{a}}=300\,\mathrm{cm^{-3}}$; " + wtitle)
+
+axes[0, 0].set_ylim(0, 3)  # sharey=True -> ylim applies to all axes
+for ax in axes[0, :]:
+    ax.set_xlim([0, 3])
+axes[1, 0].set_xlim([0, 65])
+axes[1, 1].set_xlim([0, 65])
+axes[1, 2].set_xlim([0, 175])
+axes[1, 3].set_xlim([0, 325])
+for ax in axes[2, :]:
+    ax.set_xlim([10, 100])
+    ax.set_xscale("log")
+for ax in axes[3, :]:
+    ax.set_xlim([1e-1, 100])
+    ax.set_xscale("log")
+for ax in axes[0, :]:
+    ax.set_ylabel("height / km")
+
+fig.tight_layout()
+
+filename = "testing_fig4_vertical_numconckernels"
 plt.show()
 save_or_show_figure(fig, args.savefigpath, filename)

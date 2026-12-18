@@ -60,10 +60,13 @@ def get_cloud_heights(ds, lwc_threshold=1e-5):
     )
 
 
-def _set_ylabel(ax, da, label):
+def _set_ylabel(ax, da, label, on_xaxis=False):
     """Set y label of 'ax' to 'label' and the units of 'da' (if it has any)."""
     units = da.attrs.get("units", "")
-    ax.set_ylabel(f"{label}\n/ {units}" if units else label)
+    if on_xaxis:
+        ax.set_xlabel(f"{label}\n/ {units}" if units else label)
+    else:
+        ax.set_ylabel(f"{label}\n/ {units}" if units else label)
 
 
 def _plot_ensemble_mean_spread(
@@ -78,7 +81,7 @@ def _plot_ensemble_mean_spread(
 ):
     """Plot ensemble mean of 'da' (dims: ensemble, dim) against coordinate 'dim',
     with shading for quantiles or for mean +/- one sample standard deviation (ddof=1)
-    with shading lower limit is clipped at 0 across ensemble members."""
+    with shading lower limit clipped at 0 across ensemble members."""
     da = da.transpose("ensemble", dim).dropna(dim, how="all")
     x = da[dim]  # x matching the dropped NaNs
 
@@ -104,6 +107,44 @@ def _plot_ensemble_mean_spread(
         lower,
         upper,
         step=step,
+        color=line.get_color(),
+        alpha=0.3,
+        linewidth=0,
+    )
+
+
+def _plot_vertical_ensemble_mean_spread(
+    ax,
+    da,
+    dim,
+    plot_each_member=False,
+    quantiles=(0.16, 0.84),
+    plot_std=False,
+    **kwargs,
+):
+    """Plot ensemble mean of 'da' (dims: ensemble, dim) against coordinate 'dim',
+    vertically, i.e. with 'dim' on the yaxis, with shading for quantiles or for
+    mean +/- one sample standard deviation (ddof=1) with shading lower limit
+    clipped at 0 across ensemble members."""
+    da = da.transpose("ensemble", dim).dropna(dim, how="all")
+    y = da[dim]  # y matching the dropped NaNs
+
+    ### plot mean
+    mean = da.mean("ensemble")
+    if plot_each_member:
+        ax.plot(da.T, y, color="grey", linewidth=0.5, alpha=0.3)
+    (line,) = ax.plot(mean, y, **kwargs)
+
+    ### plot spread, either as standard deviation or as quantiles
+    if plot_std:
+        std = da.std("ensemble", ddof=1)
+        lower, upper = (mean - std).clip(min=0), mean + std
+    else:
+        lower, upper = da.chunk({"ensemble": -1}).quantile(quantiles, dim="ensemble")
+    ax.fill_betweenx(
+        y,
+        lower,
+        upper,
         color=line.get_color(),
         alpha=0.3,
         linewidth=0,
@@ -288,7 +329,7 @@ def plot_dvol(ax, ds, ref=None, use_standard_error=False, height=None, **kwargs)
     else:
         da = _at_height(ds.dvol, height)
         height_label = f"{height:.2f} km"
-    ylabel = f"$D_{{vol}}$ at {height_label}"
+    ylabel = r"$D_{\mathrm{vol}}$" + f" at {height_label}"
 
     if ref is not None:
         ylabel = r"$\Delta$" + ylabel
@@ -330,6 +371,58 @@ def plot_dvol_sigma(ax, ds, ref=None, use_standard_error=False, height=None, **k
     else:
         _plot_ensemble_mean_spread(ax, da, "time_sds", **kwargs)
     _set_ylabel(ax, da, ylabel)
+
+
+def plot_lwc_vertical_profile(ax, ds, time2plot, **kwargs):
+    """Plot liquid water content at time nearest 'time2plot' against height:
+    ensemble mean (line) and spread across ensemble members (shading).
+    kwargs are passed to the line plot
+    (e.g. color, label)."""
+    ylabel = "LWC"
+    da = ds.lwc.sel(time=time2plot, method="nearest")
+    logger.info(f"{da.name} vertical profile plotted at time = {float(da.time)} s")
+
+    _plot_vertical_ensemble_mean_spread(ax, da, "height", **kwargs)
+    _set_ylabel(ax, da, ylabel, on_xaxis=True)
+
+
+def plot_incloud_numconc_vertical_profile(ax, ds, time2plot, **kwargs):
+    """Plot in-cloud droplet number concentration at time nearest 'time2plot'
+    against height: ensemble mean (line) and spread across
+    ensemble members (shading). The in-cloud mean is over the gridboxes
+    with N_d > 0, i.e. where LWC > 1e-5 kg m^-3, as in Hill et al. (2023)
+    (numconc_d is zero outside cloud). kwargs are passed to the line plot.
+    """
+    ylabel = r"in-cloud $N_{d}$"
+    da = ds.numconc_d.sel(time_sds=time2plot, method="nearest")
+    logger.info(f"{da.name} vertical profile plotted at time = {float(da.time_sds)} s")
+
+    _plot_vertical_ensemble_mean_spread(ax, da, "height", **kwargs)
+    _set_ylabel(ax, ds.numconc_d, ylabel, on_xaxis=True)
+
+
+def plot_dvol_vertical_profile(ax, ds, time2plot, **kwargs):
+    """Plot mean volume diameter, D_vol, at time nearest 'time2plot'
+    against height: ensemble mean (line) and spread across ensemble members (shading).
+    kwargs are passed to the line plot."""
+    ylabel = r"$D_{\mathrm{vol}}$"
+    da = ds.dvol.sel(time_sds=time2plot, method="nearest")
+    logger.info(f"{da.name} vertical profile plotted at time = {float(da.time_sds)} s")
+
+    _plot_vertical_ensemble_mean_spread(ax, da, "height", **kwargs)
+    _set_ylabel(ax, da, ylabel, on_xaxis=True)
+
+
+def plot_dvol_sigma_vertical_profile(ax, ds, time2plot, **kwargs):
+    """Plot standard deviation, sigma, of the droplet diameters about D_vol at
+    time nearest 'time2plot' against height: ensemble mean (line) and spread across
+    ensemble members (shading). kwargs are passed to the line plot."""
+    ylabel = r"$\sigma$"
+    da = ds.dvol_sigma.sel(time_sds=time2plot, method="nearest")
+    logger.info(f"{da.name} vertical profile plotted at time = {float(da.time_sds)} s")
+
+    _plot_vertical_ensemble_mean_spread(ax, da, "height", **kwargs)
+    _set_ylabel(ax, da, ylabel, on_xaxis=True)
 
 
 def thermodynamics_comparison_plot(
