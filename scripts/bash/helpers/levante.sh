@@ -8,13 +8,15 @@ levante_gcc_netcdf_yac="netcdf-c/4.8.1-openmpi-4.1.2-gcc-11.2.0" # module load
 levante_gcc_openblas_yac="openblas@0.3.18%gcc@=11.2.0" # spack load
 
 load_build_packages() {
-  module load ${levante_gcc} ${levante_gcc_openmpi} ${levante_gcc_netcdf_yac} # for Cleo and YAC
+  module load ${levante_gcc} ${levante_gcc_openmpi} ${levante_gcc_netcdf_yac} # for Cleo, ICON and YAC
   module list
-  spack load ${levante_gcc_cmake} ${levante_gcc_openblas_yac} # for Cleo and YAC
+  spack load ${levante_gcc_cmake} ${levante_gcc_openblas_yac} # for Cleo, ICON and YAC
   spack find --loaded -p
   export cxx_compiler="$(command -v mpic++)"
   export c_compiler="$(command -v mpicc)"
-  export cxx_flags="-Werror -Wall -Wextra -pedantic -Wno-unused-parameter -O3 -mfma"
+  export f90_compiler="$(command -v mpif90)"
+  export cxx_flags_cleo="-Werror -Wall -Wextra -pedantic -Wno-unused-parameter -O3 -mfma"
+  export cxx_flags_icon="-Werror -Wall -O3"
 }
 
 load_runtime_packages() {

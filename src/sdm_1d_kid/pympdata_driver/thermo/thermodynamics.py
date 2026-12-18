@@ -134,3 +134,12 @@ class Thermodynamics:
         self.massmix_ratios["qrain"][:] = qrain
         self.massmix_ratios["qsnow"][:] = qsnow
         self.massmix_ratios["qgrau"][:] = qgrau
+
+    def moist_air_density(self):
+        """Returns the density of moist air (kg/m3), i.e. dry air plus vapour and all condensates.
+
+        Mass mixing ratios are per unit mass of dry air (as in the PyMPDATA KiD formulae,
+        e.g. pressure = rhod * (1 + qv) * R_moist * T), so that the total mass per unit volume is
+        rho = rhod * (1 + qvap + qcond + qice + qrain + qsnow + qgrau).
+        """
+        return self.rhod * (1.0 + sum(self.unpack_massmix_ratios()))

@@ -1,0 +1,44 @@
+name: build and run ICON 1-moment bulk scheme 1-D KiD
+
+on:
+  workflow_call:  # called by test_comparison.yaml (on pull_request)
+
+jobs:
+  build_run_icon_1dkid:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/yoctoyotta1024/sdm-1d-kid-cleo-ci:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: read
+      packages: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Environment Info
+        run: |
+          which cmake mpicc mpif90 && mpicc --version
+          which uv && uv --version
+          uv sync --locked --group build
+          uv run which python && uv run python --version
+
+      - name: Build and Compile ICON 1-moment scheme python bindings
+        run: |
+          uv run which python
+          python_path=$(uv run which python)
+          pwd && ls
+          path2source="${GITHUB_WORKSPACE}"
+          path2build="${GITHUB_WORKSPACE}/build"
+          ./scripts/bash/compile_icon_python_bindings.sh \
+            "vanilla" \
+            ${path2source} \
+            ${path2build} \
+            ${python_path}
+          echo "compilation of bindings complete: " && ls ${path2build}/_deps/ragnarok-build/aes_microphysics/
+          echo "current directory:" && pwd

@@ -3,7 +3,9 @@
 load_build_packages() {
   export cxx_compiler="$(command -v mpic++)"
   export c_compiler="$(command -v mpicc)"
-  export cxx_flags="-Werror -Wall -Wextra -pedantic -Wno-unused-parameter -O3 -DOMPI_SKIP_MPICXX"
+  export f90_compiler="$(command -v mpif90)"
+  export cxx_flags_cleo="-Werror -Wall -Wextra -pedantic -Wno-unused-parameter -O3 -DOMPI_SKIP_MPICXX"
+  export cxx_flags_icon="-Werror -Wall -O3"
 }
 
 load_runtime_packages() {

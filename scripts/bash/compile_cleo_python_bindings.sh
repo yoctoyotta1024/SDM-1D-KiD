@@ -69,7 +69,7 @@ echo "source directory=${path2source}"
 echo "build directory=${path2build}"
 echo "CMAKE_CXX_COMPILER=${cxx_compiler}"
 echo "CMAKE_C_COMPILER=${c_compiler}"
-echo "CMAKE_CXX_FLAGS="${cxx_flags}""
+echo "CMAKE_CXX_FLAGS="${cxx_flags_cleo}""
 
 echo "CLEO_BUILD_FLAGS=${CLEO_BUILD_FLAGS}"
 echo "CLEO_YAC_FLAGS=${CLEO_YAC_FLAGS}"
@@ -81,7 +81,7 @@ echo "### ------------------------------------------- ###"
 ### ------------------- build bindings ----------------- ###
 cmake -DCMAKE_CXX_COMPILER=${cxx_compiler} \
     -DCMAKE_C_COMPILER=${c_compiler} \
-    -DCMAKE_CXX_FLAGS="${cxx_flags}" \
+    -DCMAKE_CXX_FLAGS="${cxx_flags_cleo}" \
     -DCMAKE_BUILD_TYPE=Release \
     -S ${path2source} -B ${path2build} \
     ${CLEO_KOKKOS_BASIC_FLAGS} ${CLEO_KOKKOS_HOST_FLAGS} ${CLEO_KOKKOS_DEVICE_FLAGS} \
